@@ -22,6 +22,11 @@
   #lb img { max-width: 94vw; max-height: 86vh; border-radius: 10px; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
   #lb .cap { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #cfdbe6; font-size: 14px; padding: 0 16px; }
   #lb .x { position: absolute; top: 14px; left: 18px; color: #fff; font-size: 30px; line-height: 1; }
+  .steps { padding-inline-start: 22px; line-height: 1.8; color: #55646D; margin: 0 0 14px; }
+  table.gm { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid #D3DCE2; border-radius: 10px; }
+  table.gm td { padding: 8px 10px; border-bottom: 1px solid #E4E9ED; font-size: 14px; vertical-align: middle; }
+  table.gm td.url { direction: ltr; text-align: left; word-break: break-all; font-size: 12px; color: #55646D; }
+  button.mini { margin: 0; padding: 6px 12px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -73,6 +78,21 @@
     <li>✉️ המייל (פותח חלון מייל חדש)<br><a href="mailto:8426263@gmail.com" target="_blank" rel="noopener" class="url">mailto:8426263@gmail.com</a></li>
   </ul>
 
+  <h2>להגדלה בלחיצה בג'ימייל</h2>
+  <p>בחתימה הנוכחית, התמונה שג'ימייל מארח אצלו (כתובת ci3.googleusercontent.com/mail-sig) מוגדלת בלחיצה בג'ימייל עצמו, בלי כרטיסייה חדשה. כך אמור להתנהג גם כאן. הקישורים של החתימה נשארים כמו שהם. את ארבע התמונות הבאות, שאינן קישורים, צריך להכניס מחדש דרך "כתובת אתר":</p>
+  <ol class="steps">
+    <li>לחצו כאן על "העתקת החתימה", ובג'ימייל: גלגל השיניים ← "הצג את כל ההגדרות" ← בכרטיסייה "כללי" גללו לחלק "חתימה" ← פתחו את החתימה והדביקו.</li>
+    <li>לכל אחת מהתמונות שבטבלה: לחצו עליה בעורך ← "הסרה" ← לחצו במקום שבו הייתה ← אייקון "הוספת תמונה" בשורת הכלים ← לשונית "כתובת אתר" ← הדביקו את הכתובת ← "הוספה".</li>
+    <li>לחצו על התמונה החדשה ובחרו את הגודל המתאים (קטן או התאמה) עד שהיא באותו רוחב כמו שאר החתימה.</li>
+    <li>"שמירת שינויים" בתחתית הדף, ושלחו לעצמכם מייל לבדיקה.</li>
+  </ol>
+  <p>שמות הכפתורים בג'ימייל עלולים להיות מעט שונים. לפי מה שנבדק בעבר, תמונה שגוגל מאחסנת אצלה גם לא נחסמת בנטפרי.</p>
+  <table class="gm"><tbody>
+    <tr><td>הכותרת (השם והלוגו)</td><td class="url">https://tachles-promo.pages.dev/sign-m-top.gif</td><td><button type="button" class="mini" data-copyurl="https://tachles-promo.pages.dev/sign-m-top.gif">העתקת כתובת</button></td></tr>
+    <tr><td>הטלפון</td><td class="url">https://tachles-promo.pages.dev/sign-m-phone.png</td><td><button type="button" class="mini" data-copyurl="https://tachles-promo.pages.dev/sign-m-phone.png">העתקת כתובת</button></td></tr>
+    <tr><td>שורת "מעוניינים במידע נוסף"</td><td class="url">https://tachles-promo.pages.dev/sigm-intro.png</td><td><button type="button" class="mini" data-copyurl="https://tachles-promo.pages.dev/sigm-intro.png">העתקת כתובת</button></td></tr>
+    <tr><td>שורת השירותים</td><td class="url">https://tachles-promo.pages.dev/sign-services.png</td><td><button type="button" class="mini" data-copyurl="https://tachles-promo.pages.dev/sign-services.png">העתקת כתובת</button></td></tr>
+  </tbody></table>
   <h2>קבצי התמונות</h2>
   <p>לפתיחה ישירה, למשל כדי לבקש מנטפרי לבדוק תמונה שעוד לא אושרה.</p>
   <ul>
@@ -110,6 +130,16 @@
     } else { fallback(); }
   });
 })();
+</script>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-copyurl]');
+  if (!b) return;
+  var u = b.getAttribute('data-copyurl'), old = b.textContent;
+  function done() { b.textContent = 'הועתק'; setTimeout(function () { b.textContent = old; }, 1500); }
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(u).then(done, function () { window.prompt('העתיקו את הכתובת', u); }); }
+  else { window.prompt('העתיקו את הכתובת', u); }
+});
 </script>
 <div id="lb" role="dialog" aria-label="תצוגה מוגדלת"><span class="x" aria-hidden="true">&times;</span><img alt=""><div class="cap"></div></div>
 <script>
