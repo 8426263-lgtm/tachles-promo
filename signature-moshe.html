@@ -17,6 +17,11 @@
   ul { padding-inline-start: 20px; line-height: 1.9; }
   a { color: #0F3250; }
   .url { direction: ltr; unicode-bidi: embed; font-size: 13px; color: #55646D; }
+  #lb { position: fixed; inset: 0; background: rgba(10, 20, 30, .9); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 24px; box-sizing: border-box; cursor: zoom-out; }
+  #lb.open { display: flex; }
+  #lb img { max-width: 94vw; max-height: 86vh; border-radius: 10px; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  #lb .cap { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #cfdbe6; font-size: 14px; padding: 0 16px; }
+  #lb .x { position: absolute; top: 14px; left: 18px; color: #fff; font-size: 30px; line-height: 1; }
 </style>
 </head>
 <body>
@@ -104,6 +109,18 @@
         .then(function () { say('הועתק. אפשר להדביק בהגדרות החתימה.'); }, fallback);
     } else { fallback(); }
   });
+})();
+</script>
+<div id="lb" role="dialog" aria-label="תצוגה מוגדלת"><span class="x" aria-hidden="true">&times;</span><img alt=""><div class="cap"></div></div>
+<script>
+(function () {
+  var lb = document.getElementById('lb'), im = lb.querySelector('img'), cap = lb.querySelector('.cap');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[title="לחצו להגדלה"]');
+    if (a) { e.preventDefault(); var t = a.querySelector('img'); im.src = a.href; im.alt = t ? t.alt : ''; cap.textContent = t ? t.alt : ''; lb.classList.add('open'); return; }
+    if (lb.classList.contains('open') && lb.contains(e.target)) { lb.classList.remove('open'); im.removeAttribute('src'); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { lb.classList.remove('open'); im.removeAttribute('src'); } });
 })();
 </script>
 </body>
