@@ -121,10 +121,10 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
       <h1>כל שרשרת המידות.<br><em>בלחיצה אחת.</em></h1>
       <p class="intro">תוספת קטנה לאוטוקאד: מסמנים קו מידה אחד, לוחצים לחצן ימני, בוחרים ״בחר שרשרת מידות״, וכל השרשרת מסומנת. עכשיו מזיזים, מוחקים או משנים שכבה, הכול בבת אחת.</p>
       <div class="actions">
-        <a class="btn lime" href="SDC-install.zip" download data-kc="download-hero">להורדת התוספת <span aria-hidden="true">↓</span></a>
+        <a class="btn lime" href="SelDimChain.lsp" download data-kc="download-hero">להורדת התוספת <span aria-hidden="true">↓</span></a>
         <a class="text-link" href="#install" data-kc="nav-install">איך מפעילים</a>
       </div>
-      <p class="hint">קובץ ZIP קטן · לאוטוקאד המלא ב־<bdi>Windows</bdi></p>
+      <p class="hint">קובץ אחד קטן, גוררים לאוטוקאד וזהו · לאוטוקאד המלא ב־<bdi>Windows</bdi></p>
     </div>
     <figure class="demo">
       <div class="screen" role="img" aria-label="הדגמה: סימון קו מידה אחד, לחצן ימני, בחירה בשורה בחר שרשרת מידות, וכל השרשרת מסומנת">
@@ -157,31 +157,30 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
     <div class="section-head">
       <span class="kicker"><i aria-hidden="true"></i>פעם אחת</span>
       <h2 id="install-title">איך מתקינים</h2>
-      <p>מורידים, מחלצים, לוחצים פעמיים ופותחים את אוטוקאד מחדש.</p>
+      <p>מורידים קובץ אחד וגוררים אותו לאוטוקאד.</p>
     </div>
     <ol class="steps">
       <li class="step">
         <div class="step-heading"><span class="sn" aria-hidden="true">1</span><h3>מורידים את הקובץ</h3></div>
-        <p><a href="SDC-install.zip" download data-kc="download-step">להורדת <bdi>SDC-install.zip</bdi></a></p>
-        <p>בדרך כלל הוא נשמר בתיקיית ״הורדות״.</p>
+        <p><a href="SelDimChain.lsp" download data-kc="download-step">להורדת <bdi>SelDimChain.lsp</bdi></a></p>
+        <p>משאירים אותו בתיקיית ״הורדות״.</p>
       </li>
       <li class="step">
-        <div class="step-heading"><span class="sn" aria-hidden="true">2</span><h3>מחלצים לתיקייה</h3></div>
-        <p>לחצן ימני על הקובץ, ואז <b>״חלץ הכל״</b> (<bdi>Extract All</bdi>).</p>
-        <p>חשוב לחלץ לפני שממשיכים, ולא להריץ מתוך ה־<bdi>ZIP</bdi>.</p>
+        <div class="step-heading"><span class="sn" aria-hidden="true">2</span><h3>גוררים לאוטוקאד</h3></div>
+        <p>פותחים שרטוט, וגוררים את הקובץ עם העכבר אל תוך חלון השרטוט.</p>
       </li>
       <li class="step">
-        <div class="step-heading"><span class="sn" aria-hidden="true">3</span><h3>לחיצה כפולה על <bdi>Install</bdi></h3></div>
-        <p>בתיקייה שנוצרה. נפתח חלון שחור שכותב <bdi class="cmd">Installed</bdi>, ולוחצים על מקש כלשהו כדי לסגור אותו.</p>
+        <div class="step-heading"><span class="sn" aria-hidden="true">3</span><h3>מאשרים את הטעינה</h3></div>
+        <p>אם קופצת אזהרת אבטחה של אוטוקאד, לוחצים <bdi class="cmd">Load Once</bdi>.</p>
       </li>
       <li class="step">
-        <div class="step-heading"><span class="sn" aria-hidden="true">4</span><h3>פותחים את אוטוקאד מחדש</h3></div>
-        <p>אם הוא פתוח, סוגרים (אחרי ששומרים) ופותחים שוב. מעכשיו התוספת נטענת לבד.</p>
+        <div class="step-heading"><span class="sn" aria-hidden="true">4</span><h3>זהו, מותקן</h3></div>
+        <p>בשורת הפקודה יופיע ״התוסף הותקן״. מעכשיו הוא נטען לבד בכל פתיחה.</p>
       </li>
     </ol>
     <div class="warn">
-      <strong>מופיעה אזהרה של <bdi>Windows</bdi>?</strong>
-      <p>בחלון כחול לוחצים על ״מידע נוסף״ (<bdi>More info</bdi>) ואז ״הפעל בכל זאת״ (<bdi>Run anyway</bdi>). בחלון אזהרת אבטחה רגיל לוחצים ״הפעל״ (<bdi>Run</bdi>). הקובץ רק מעתיק את התוספת לתיקיית התוספות של אוטוקאד.</p>
+      <strong>לא הופיעה ההודעה ״התוסף הותקן״?</strong>
+      <p>מקלידים באוטוקאד <bdi class="cmd">SDCINSTALL</bdi> ובוחרים את הקובץ שהורדתם.</p>
     </div>
   </div></section>
 
@@ -218,12 +217,11 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
     </details>
     <details>
       <summary>כתוב <bdi>Unknown command</bdi></summary>
-      <div><p>ההתקנה לא נקלטה. באוטוקאד מקלידים <bdi class="cmd">APPLOAD</bdi> ובוחרים את <bdi>SelDimChain.lsp</bdi>, שנמצא בתיקייה שחילצתם, בתוך <bdi>SelDimChain.bundle</bdi> ואז <bdi>Contents</bdi>.</p></div>
+      <div><p>הקובץ לא נטען. באוטוקאד מקלידים <bdi class="cmd">APPLOAD</bdi> ובוחרים את <bdi>SelDimChain.lsp</bdi> שהורדתם.</p></div>
     </details>
     <details>
-      <summary>הקובץ <bdi>Install</bdi> נחסם</summary>
-      <div><p>מעתיקים את התיקייה <bdi>SelDimChain.bundle</bdi> אל התיקייה הזו (מדביקים את השורה בשורת הכתובת של סייר הקבצים):</p>
-      <span class="path">%APPDATA%\Autodesk\ApplicationPlugins</span></div>
+      <summary>הגרירה לא עובדת</summary>
+      <div><p>מקלידים <bdi class="cmd">APPLOAD</bdi>, בוחרים את הקובץ ולוחצים <bdi>Load</bdi>. ההתקנה זהה.</p></div>
     </details>
     <details>
       <summary>השרשרת נעצרת באמצע</summary>
@@ -232,7 +230,8 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
     </details>
     <details>
       <summary>איך מסירים</summary>
-      <div><p>לחיצה כפולה על <bdi>Uninstall</bdi> שבתיקייה, ופתיחה מחדש של אוטוקאד.</p></div>
+      <div><p>מדביקים את השורה הזו בשורת הכתובת של סייר הקבצים, מוחקים את התיקייה <bdi>SelDimChain.bundle</bdi> ופותחים את אוטוקאד מחדש.</p>
+      <span class="path">%APPDATA%\Autodesk\ApplicationPlugins</span></div>
     </details>
     <p class="need">נבדק ב־<bdi>AutoCAD 2023</bdi> המלא ב־<bdi>Windows</bdi>. לא מיועד לגרסת <bdi>LT</bdi>.</p>
   </div></section>
