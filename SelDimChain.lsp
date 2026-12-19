@@ -5,7 +5,8 @@
 
 ;; סבילות ביחידות השרטוט (בשרטוט במטרים: 0.01 = ס"מ אחד)
 (setq *sdc:tol* 0.01)   ; כמה מותר לקו מידה לסטות מהקו
-(setq *sdc:gap* 0.01)   ; רווח מותר בין שני קווי מידה ברצף (להגדיל כדי לדלג על רווחים)
+;; רווח מותר בין שתי מידות ברצף - נשמר במחשב, משנים בפקודה SDCGAP
+(setq *sdc:gap* (cond ((getenv "SDCGap") (atof (getenv "SDCGap"))) (0.01)))
 
 ;; האם השכבה גלויה (לא כבויה ולא מוקפאת)
 (defun sdc:visible (lay / rec)
@@ -112,6 +113,15 @@
 
 (defun c:SDC () (c:SELDIMCHAIN))
 
+(defun c:SDCGAP ( / v)
+  (initget 4)
+  (if (setq v (getreal (strcat "\nרווח מותר בין שתי מידות, ביחידות השרטוט <" (rtos *sdc:gap* 2 3) ">: ")))
+    (progn
+      (setq *sdc:gap* v)
+      (setenv "SDCGap" (rtos v 2 4))
+      (princ "\nנשמר.")))
+  (princ))
+
 ;; מוסיף את השורה לתפריט הלחצן הימני של קו מידה, אם היא עוד לא שם
 (defun sdc:add-menu-row ( / menu item i pos found)
   (vl-load-com)
@@ -137,7 +147,7 @@
 (vl-catch-all-apply (function sdc:add-menu-row))
 
 ;; ---------- התקנה קבועה ----------
-;; מעתיק את הקובץ לתיקיית התוספות של אוטוקאד, ומשם הוא נטען לבד בכל פתיחה
+;; מעתיק את הקובץ לתיקיית התוספים של אוטוקאד, ומשם הוא נטען לבד בכל פתיחה
 
 (defun sdc:plugins-dir ()
   (strcat (getenv "APPDATA") "\\Autodesk\\ApplicationPlugins"))
@@ -177,8 +187,10 @@
   (princ))
 
 ;; בטעינה הראשונה (אחרי הורדה) - מתקין את עצמו
+;; במחשב המשרד הקובץ נטען מ-acaddoc.lsp (שמגדיר *cadlisp-office*) - שם לא מתקינים תוסף,
+;; אחרת נוצר עותק כפול, וההתקנה לוקחת את הגרסה הישנה מתיקיית ההורדות (קרה 16/12/2026).
 (defun sdc:auto-install ( / dir files)
-  (if (not (sdc:installed-p))
+  (if (and (not *cadlisp-office*) (not (sdc:installed-p)))
     (progn
       (setq dir   (strcat (getenv "USERPROFILE") "\\Downloads")
             files (vl-directory-files dir "SelDimChain*.lsp" 1))

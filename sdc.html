@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>כל שרשרת המידות בלחיצה אחת · תוספת לאוטוקאד</title>
-<meta name="description" content="תוספת קטנה לאוטוקאד: מסמנים קו מידה אחד, ובוחרים את כל השרשרת מתפריט הלחצן הימני.">
+<title>כל שרשרת המידות בלחיצה אחת · תוסף לאוטוקאד</title>
+<meta name="description" content="תוסף קטן לאוטוקאד: מסמנים קו מידה אחד, ובוחרים את כל השרשרת מתפריט הלחצן הימני.">
 <meta name="robots" content="noindex">
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "83092bfbb5b149bfb9d965017494f5b2", "spa": true}'></script>
 <script>window.KC_AREA='sdc-page';</script>
@@ -119,9 +119,9 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
     <div>
       <span class="kicker dark"><i aria-hidden="true"></i>מתנה לאדריכלים ולמעצבים</span>
       <h1>כל שרשרת המידות.<br><em>בלחיצה אחת.</em></h1>
-      <p class="intro">תוספת קטנה לאוטוקאד: מסמנים קו מידה אחד, לוחצים לחצן ימני, בוחרים ״בחר שרשרת מידות״, וכל השרשרת מסומנת. עכשיו מזיזים, מוחקים או משנים שכבה, הכול בבת אחת.</p>
+      <p class="intro">תוסף קטן לאוטוקאד: מסמנים קו מידה אחד, לוחצים לחצן ימני, בוחרים ״בחר שרשרת מידות״, וכל השרשרת מסומנת. עכשיו מזיזים, מוחקים או משנים שכבה וסגנון, הכול בבת אחת.</p>
       <div class="actions">
-        <a class="btn lime" href="SelDimChain.lsp" download data-kc="download-hero">להורדת התוספת <span aria-hidden="true">↓</span></a>
+        <a class="btn lime" href="SelDimChain.lsp" download data-kc="download-hero">להורדת התוסף <span aria-hidden="true">↓</span></a>
         <a class="text-link" href="#install" data-kc="nav-install">איך מפעילים</a>
       </div>
       <p class="hint">קובץ אחד קטן, גוררים לאוטוקאד וזהו · לאוטוקאד המלא ב־<bdi>Windows</bdi></p>
@@ -171,11 +171,12 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
       </li>
       <li class="step">
         <div class="step-heading"><span class="sn" aria-hidden="true">3</span><h3>מאשרים את הטעינה</h3></div>
-        <p>אם קופצת אזהרת אבטחה של אוטוקאד, לוחצים <bdi class="cmd">Load Once</bdi>.</p>
+        <p>אם קופצת אזהרת אבטחה של אוטוקאד, לוחצים <bdi class="cmd">Load Once</bdi>. זה נדרש רק פעם אחת, בהתקנה.</p>
       </li>
       <li class="step">
         <div class="step-heading"><span class="sn" aria-hidden="true">4</span><h3>זהו, מותקן</h3></div>
-        <p>בשורת הפקודה יופיע ״התוסף הותקן״. מעכשיו הוא נטען לבד בכל פתיחה.</p>
+        <p>בשורת הפקודה יופיע ״התוסף הותקן״. מעכשיו הוא נטען לבד, ואפשר למחוק את הקובץ מתיקיית ״הורדות״.</p>
+        <p>אם השורה לא מופיעה בתפריט, או בשרטוטים שכבר היו פתוחים: סוגרים את אוטוקאד ופותחים שוב.</p>
       </li>
     </ol>
     <div class="warn">
@@ -217,7 +218,7 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
     </details>
     <details>
       <summary>כתוב <bdi>Unknown command</bdi></summary>
-      <div><p>הקובץ לא נטען. באוטוקאד מקלידים <bdi class="cmd">APPLOAD</bdi> ובוחרים את <bdi>SelDimChain.lsp</bdi> שהורדתם.</p></div>
+      <div><p>סוגרים ופותחים את אוטוקאד. אם זה לא עוזר, מקלידים <bdi class="cmd">APPLOAD</bdi> ובוחרים את <bdi>SelDimChain.lsp</bdi> (אם מחקתם אותו, מורידים שוב).</p></div>
     </details>
     <details>
       <summary>הגרירה לא עובדת</summary>
@@ -225,8 +226,8 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
     </details>
     <details>
       <summary>השרשרת נעצרת באמצע</summary>
-      <div><p>יש שם רווח בין שתי מידות. כדי לדלג עליו מקלידים באוטוקאד, לפי יחידות השרטוט:</p>
-      <span class="path">(setq *sdc:gap* 0.5)</span></div>
+      <div><p>יש שם רווח בין שתי מידות. כדי לדלג עליו מקלידים בשורת הפקודה של אוטוקאד <bdi class="cmd">SDCGAP</bdi>, לוחצים Enter, כותבים את הרווח המותר ולוחצים Enter שוב.</p>
+      <p>המספר הוא ביחידות של השרטוט: בשרטוט במטרים <bdi>0.5</bdi> הם 50 ס״מ, ובשרטוט בסנטימטרים כותבים <bdi>50</bdi>. ההגדרה נשמרת.</p></div>
     </details>
     <details>
       <summary>איך מסירים</summary>
@@ -239,8 +240,8 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
   <section id="ask" aria-labelledby="ask-title"><div class="wrap"><div class="feedback">
     <span class="kicker dark"><i aria-hidden="true"></i>ועכשיו אתם</span>
     <h2 id="ask-title">יש פעולה שגוזלת לכם זמן?</h2>
-    <p>את התוספת הזו בניתי עם <bdi>Claude Code</bdi> (קלוד קוד): הסברתי לו בעברית מה מציק לי, והוא כתב את הקוד. אם יש משהו שאתם עושים ביד שוב ושוב, ספרו לי, ואענה אם ואיך אפשר לבנות לזה כלי.</p>
-    <a class="btn lime" data-kc="cta-write" href="mailto:tachles263@gmail.com?subject=%D7%9B%D7%9C%D7%99%20%D7%9C%D7%90%D7%95%D7%98%D7%95%D7%A7%D7%90%D7%93">כתבו לי</a>
+    <p>את התוסף הזה בניתי עם <bdi>Claude Code</bdi> (קלוד קוד): הסברתי לו בעברית מה מציק לי, והוא כתב את הקוד. אם יש משהו שאתם עושים ביד שוב ושוב, ספרו לי, ואענה אם ואיך אפשר לבנות לזה כלי.</p>
+    <a class="btn lime" data-kc="cta-write" href="mailto:tachles263@gmail.com?subject=%D7%9B%D7%9C%D7%99%20%D7%9C%D7%90%D7%95%D7%98%D7%95%D7%A7%D7%90%D7%93">שלחו לי מייל עם הרעיון</a>
   </div></div></section>
 </main>
 
@@ -249,7 +250,7 @@ footer img{display:block;height:52px;width:auto;margin-top:8px}
     <p>בברכה, משה דייטש</p>
     <img src="hadmayot-office-logo.png" alt="דייטש — רישוי ותכנון בבטחון">
   </div>
-  <p>התוספת ניתנת כמות שהיא. כמו בכל כלי חדש, כדאי לשמור את השרטוט לפני השימוש הראשון.</p>
+  <p>התוסף ניתן כמות שהוא. כמו בכל כלי חדש, כדאי לשמור את השרטוט לפני השימוש הראשון.</p>
 </div></footer>
 </body>
 </html>
