@@ -197,14 +197,14 @@ function footerHTML() {
             <div>
                 <h4 class="font-black text-white mb-3">מידע</h4>
                 <ul class="space-y-2">
-                    <li><a href="index.html#pain" class="hover:text-brand-400 transition">למה תכל׳ס</a></li>
+                    <li><a href="index.html#collect" class="hover:text-brand-400 transition">למה תכל׳ס</a></li>
                     <li><a href="index.html#faq" class="hover:text-brand-400 transition">שאלות נפוצות</a></li>
                     <li><a href="demo.html" class="hover:text-brand-400 transition">מפגש זום חי</a></li>
                 </ul>
             </div>
             <div>
                 <h4 class="font-black text-white mb-3">תמיכה אישית</h4>
-                <p class="leading-relaxed">מענה <strong class="text-white">ישירות ממפתח המערכת</strong> — לא מוקד בחו"ל. תוך 24 שעות בימי עבודה.</p>
+                <p class="leading-relaxed">מענה <strong class="text-white">ישירות ממפתח המערכת</strong> — לא מוקד בחו"ל.</p>
                 <a href="mailto:${SUPPORT_EMAIL}" dir="ltr" class="text-brand-400 hover:text-brand-300 transition font-bold inline-block mt-2">${SUPPORT_EMAIL}</a>
             </div>
         </div>

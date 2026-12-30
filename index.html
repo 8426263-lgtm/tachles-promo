@@ -1,1594 +1,294 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>תכל׳ס — סדר בכל העסק לעצמאיים בישראל | מי חייב לך, מה נכנס, וכמה נשאר נטו</title>
-    <meta name="description" content="תוכנה לניהול עסק לעצמאיים: כל הלקוחות, הפרויקטים, התשלומים והחשבוניות במקום אחד מסודר — רואים מי חייב לך, שולחים דרישת תשלום בקליק, ויודעים כמה נשאר נטו. אותה מערכת — על המחשב שלך או מכל מקום בענן, אתה בוחר.">
-    <meta property="og:title" content="תכל׳ס — סדר בכל העסק לעצמאיים בישראל">
-    <meta property="og:description" content="כל העסק מסודר מול העיניים: מי חייב לך, מה צפוי להיכנס, וכמה באמת נשאר לך נטו. הכל במקום אחד.">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="he_IL">
-    <meta property="og:image" content="1.jpg">
-    <link rel="icon" type="image/x-icon" href="תכלס.ico">
-    <!-- preconnect — מקצר את זמן ה-handshake ל-CDNs -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-    <!-- lucide — גרסה נעולה (cache יציב) + defer (לא חוסם רינדור) -->
-    <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-    <!-- reCAPTCHA v3 — נטען רק כשנגללים לטופס (ראה אתחול בתחתית) — חוסך ~120KB בטעינה הראשונית -->
-    <script>window.__recaptchaSiteKey='6LcXzhMtAAAADSQZT7N-PaVJcNv4F6Okhtyyxve';</script>
-    <link rel="stylesheet" href="shared.css">
-
-    <!-- Cloudflare Web Analytics — ספירת כניסות לאתר הפרסום -->
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "83092bfbb5b149bfb9d965017494f5b2"}'></script>
-    <!-- End Cloudflare Web Analytics -->
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#f7fee7', 100: '#ecfccb', 200: '#d9f99d',
-                            300: '#bef264', 400: '#a3e635', 500: '#84cc16',
-                            600: '#65a30d', 700: '#4d7c0f', 800: '#3f6212',
-                            900: '#365314', 950: '#1a2e05',
-                        },
-                        navy: {
-                            50: '#eef0f3', 100: '#dadde3', 300: '#8c93a3', 500: '#3f4654',
-                            700: '#2b303d', 800: '#202430', 900: '#161c27', 950: '#101721',
-                        }
-                    },
-                    animation: {
-                        'fade-up': 'fadeUp 0.7s ease-out forwards',
-                        'pulse-slow': 'pulse 3s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        fadeUp: {
-                            '0%': { opacity: '0', transform: 'translateY(24px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        }
-                    },
-                }
-            }
-        }
-    </script>
-
-    <style>
-        html, body { overflow-x: hidden; }
-        body { font-family: 'Assistant', sans-serif; background-color: #fbfcfe; }
-        h1, h2, h3 { font-family: 'Heebo', 'Assistant', sans-serif; font-weight: 800; letter-spacing: normal; }
-        html { scroll-behavior: smooth; }
-
-        .brand-gradient { background: linear-gradient(135deg, #101721 0%, #202430 100%); }
-        /* ===== HERO בהיר (Light Mode) — נקי, רגוע, on-brand ===== */
-        .hero-bg {
-            background:
-                radial-gradient(circle at 1px 1px, rgba(15,23,42,0.035) 1px, transparent 0) 0 0 / 30px 30px,
-                /* הילת ירוק כמעט בלתי-נראית מאחורי הכותרת (ימין, RTL) */
-                radial-gradient(ellipse 55% 50% at 82% 30%, rgba(132,204,22,0.07) 0%, transparent 62%),
-                /* גרדיאנט סופר-חלש: לבן למעלה → אפרפר בהיר מאוד למטה */
-                linear-gradient(180deg, #ffffff 0%, #fbfcfd 45%, #f1f5f9 100%);
-        }
-        /* סמל הפלוס מהלוגו, מאחורי הכותרת — שובר את הריק */
-        .hero-plus {
-            position: absolute; z-index: 0; pointer-events: none;
-            top: 17%; right: 3%; width: 400px; height: 400px; max-width: 44vw;
-            opacity: 0.08;
-            color: #84cc16;
-        }
-        /* פאנל פחם בצד הימני של ה-Hero.
-           - תופס מלמעלה (top:0) עד תחתית ה-Hero (bottom:0) → תחתית + ראש ישרים תמיד
-           - הקצה השמאלי (הפנימי) הוא קשת אליפטית ענקית → נראה כמו דופן של עיגול נקי
-           - צמוד לקצוות ה-Hero → מתאים אוטומטית בכל גודל מסך, בלי JS ובלי clip-path */
-       /* ==========================================================
-   פאנל ה-Hero המעודכן - מיושר בדיוק בין הטורים 
-   ונגמר בדיוק בתחתית התמונה בכל גודל מסך
-   ========================================================== */
-.hero-circle {
-    position: absolute; 
-    z-index: 0; 
-    pointer-events: none;
-    top: 0; 
-    right: 0;
-    
-    /* 1. הסוד לחיתוך התחתון המושלם:
-       התמונה יושבת בקונטיינר עם py-20 (שזה 80 פיקסלים ריווח תחתון).
-       לכן, התמונה נגמרת בדיוק 80px מעל תחתית הסקשן. */
-    bottom: 104px;
-    
-    /* 2. הסוד לחיתוך בין הטורים:
-       50vw זה בדיוק חצי מסך. כיוון שהגריד סימטרי, 
-       הפאנל ייחתך בדיוק באמצע הרווח (gap) שבין שני הטורים. */
-    width: 50vw;
-    
-    background: #101721;
-    
-    /* קשת אליפטית מתוחה ויוקרתית רק בצד שמאל למעלה */
-border-top-left-radius: 100% 85%;
-    border-bottom-left-radius: 0;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-    
-    box-shadow: -20px 0 80px -25px rgba(132,204,22,0.4);
-}
-
-/* התאמה למסכים קטנים/מובייל (שם אין 2 טורים אלא הטקסטים אחד מתחת לשני) */
-@media (max-width: 1024px) {
-    .hero-circle {
-        /* במובייל הפאנל יתרחב כדי לתת רקע יפה לכותרת העליונה */
-        width: 80vw; 
-        border-top-left-radius: 100% 80%;
-        
-        /* שומרים על החיתוך התחתון המדויק עם התמונה גם במובייל! */
-        bottom: 80px; 
-        
-        box-shadow: -16px 0 60px 0 rgba(132,204,22,0.3);
-    }
-}
-        /* רקע סקשן הבשורה — חי, עם הילות ירוקות ורשת עדינה */
-        .features-bg {
-            position: relative;
-            background:
-                radial-gradient(circle at 1px 1px, rgba(101,163,13,0.08) 1px, transparent 0) 0 0 / 26px 26px,
-                radial-gradient(ellipse 55% 50% at 10% 5%,  rgba(132,204,22,0.28) 0%, transparent 58%),
-                radial-gradient(ellipse 60% 55% at 90% 95%, rgba(132,204,22,0.24) 0%, transparent 58%),
-                radial-gradient(ellipse 45% 40% at 50% 50%, rgba(163,230,53,0.10) 0%, transparent 65%),
-                linear-gradient(160deg, #f0fdd4 0%, #eef8e0 45%, #e6f0fa 100%);
-        }
-        /* מעבר רך מ-Hero הבהיר לסקשן הכהה שמתחתיו */
-        .hero-fade-bottom {
-            position: absolute; bottom: 0; left: 0; width: 100%; height: 120px; z-index: 1;
-            pointer-events: none;
-            background: linear-gradient(180deg, transparent 0%, rgba(15,23,42,0.04) 100%);
-        }
-        /* חלון דפדפן בהיר מינימלי לצילום הדשבורד */
-        .browser-light {
-            background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
-            overflow: hidden;
-            /* צל רך ורחב מאוד — מקפיץ את התוכנה החוצה ויוצר תלת-מימד */
-            box-shadow:
-                0 50px 100px -20px rgba(15,23,42,0.18),
-                0 30px 60px -30px rgba(15,23,42,0.12),
-                0 8px 20px rgba(15,23,42,0.04);
-            transition: box-shadow 0.4s ease, transform 0.4s ease;
-        }
-        .browser-light:hover {
-            box-shadow:
-                0 60px 120px -20px rgba(15,23,42,0.22),
-                0 36px 70px -30px rgba(15,23,42,0.14);
-            transform: translateY(-4px);
-        }
-        .browser-light-bar {
-            background: #f1f5f9; border-bottom: 1px solid #e2e8f0;
-            padding: 10px 16px; display: flex; align-items: center; gap: 8px;
-        }
-        .pain-bg { background: linear-gradient(135deg, #1e1b2e 0%, #2d1a1a 100%); }
-
-        .reveal { opacity: 0; transform: translateY(28px); transition: all 0.75s cubic-bezier(.22,1,.36,1); }
-        .reveal.visible { opacity: 1; transform: translateY(0); }
-
-        /* === Flip cards (feature teaser) — דפדוף 3D אמיתי וברור === */
-        .flip-card {
-            perspective: 1400px;       /* עומק חזק יותר → רואים את הדף מסתובב */
-            display: block;
-            border-radius: 1rem;
-            /* הצללה על ה-card עצמו ולא על flip-inner — box-shadow על preserve-3d משטח את ה-3D! */
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-            transition: box-shadow 0.3s ease;
-        }
-        .flip-card:hover { box-shadow: 0 20px 40px -12px rgba(0,0,0,0.18); }
-        /* fade-in עדין לכרטיסים בלי transform — כדי לא לשטח את ה-3D */
-        .flip-reveal { opacity: 0; transition: opacity 0.7s ease; }
-        .flip-reveal.visible { opacity: 1; }
-        .flip-inner {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            min-height: 188px;
-            /* איטי ובולט → העין קולטת את הדפדוף, לא "קפיצה לתמונה" */
-            transition: transform 1s cubic-bezier(.6,.02,.3,1);
-            transform-style: preserve-3d;
-            transform-origin: center center;
-            will-change: transform;
-        }
-        .flip-card:hover .flip-inner,
-        .flip-card:focus-within .flip-inner {
-            transform: rotateY(-180deg);
-        }
-        .flip-front, .flip-back {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-            border-radius: 1rem;
-            overflow: hidden;
-            transform-origin: center center;
-            transition: box-shadow 0.3s ease, border-color 0.3s ease;
-        }
-        .flip-front {
-            display: flex;
-            flex-direction: column;
-            padding: 1.5rem;
-            background: #fff;
-            border: 2px solid #d9f99d; /* brand-200 */
-        }
-        .flip-card:hover .flip-front,
-        .flip-card:focus-within .flip-front { border-color: #84cc16; } /* brand-500 */
-        /* קצת חיים גם לאייקון: מתנדנד שמחה כשמרחפים */
-        .flip-card:hover .feat-icon-wrap,
-        .flip-card:focus-within .feat-icon-wrap { animation: iconWiggle 0.5s ease; }
-        @keyframes iconWiggle {
-            0%,100% { transform: rotate(0); }
-            30%     { transform: rotate(-9deg) scale(1.08); }
-            65%     { transform: rotate(7deg) scale(1.08); }
-        }
-        .flip-back {
-            transform: rotateY(180deg);
-            border: 2px solid #84cc16;
-            background: #101721;
-            box-shadow: 0 18px 40px -14px rgba(132,204,22,0.55); /* זוהר ירוק מתחת */
-        }
-        /* הצללה שמתחזקת באמצע הסיבוב ונעלמת בסוף — נותנת תחושת "דף מתקפל" */
-        .flip-front::after, .flip-back::after {
-            content: ""; position: absolute; inset: 0;
-            background: #0b0f16;
-            opacity: 0; pointer-events: none;
-            transition: opacity 0.85s cubic-bezier(.45,.05,.25,1);
-            border-radius: inherit;
-        }
-        .flip-card:hover .flip-front::after,
-        .flip-card:focus-within .flip-front::after { opacity: 0.28; } /* הצד שמתקפל מתכהה */
-        .flip-back::after { opacity: 0.28; }
-        .flip-card:hover .flip-back::after,
-        .flip-card:focus-within .flip-back::after { opacity: 0; }      /* הצד שנחשף מתבהר */
-        .flip-back img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-        .flip-back .flip-label {
-            position: absolute; bottom: 0; left: 0; right: 0;
-            padding: 0.75rem 1rem;
-            background: linear-gradient(to top, rgba(16,23,33,0.92), rgba(16,23,33,0));
-            color: #fff; font-weight: 800; font-size: 0.875rem;
-            display: flex; align-items: center; gap: 0.4rem;
-        }
-        .flip-back .flip-label i { transition: transform 0.3s ease; }
-        .flip-card:hover .flip-back .flip-label i { transform: translateX(-4px); } /* חץ "קורץ" שמאלה */
-        @media (max-width: 640px) {
-            /* touch devices: tap toggles via :focus-within, but keep min-height comfy */
-            .flip-inner { min-height: 200px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .flip-inner { transition: none; }
-            .flip-card:hover .flip-inner,
-            .flip-card:focus-within .flip-inner { transform: rotateY(-180deg); }
-            .flip-card:hover .feat-icon-wrap,
-            .flip-card:focus-within .feat-icon-wrap { animation: none; }
-            .flip-front::after, .flip-back::after { transition: none; }
-        }
-
-        .glass { background: rgba(255,255,255,0.06); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.12); }
-        .glass-light { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.06); }
-
-        .glow-green { box-shadow: 0 0 40px -10px rgba(132,204,22,0.4); }
-        .glow-green-strong { box-shadow: 0 0 60px -10px rgba(132,204,22,0.6), 0 20px 40px -15px rgba(0,0,0,0.4); }
-
-        .pain-card { border-right: 4px solid #ef4444; }
-        .stat-number { font-variant-numeric: tabular-nums; }
-
-        /* sticky nav shrink */
-        #navbar { transition: all 0.3s ease; }
-        #navbar.scrolled { background: rgba(16,23,33,0.98); box-shadow: 0 2px 20px rgba(0,0,0,0.4); }
-
-        /* Progress bar */
-        #progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg,#22c55e,#4ade80); width: 0%; z-index: 9999; transition: width 0.1s; }
-
-        /* Testimonial card */
-        .testimonial-card { border-top: 3px solid #22c55e; }
-        .tcard {
-            display: flex; flex-direction: column; height: 100%;
-            background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem;
-            border-top: 3px solid #22c55e; overflow: hidden;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-            transition: box-shadow 0.25s, transform 0.25s;
-        }
-        .tcard:hover { box-shadow: 0 18px 40px -18px rgba(0,0,0,0.25); transform: translateY(-3px); }
-        .tcard-shot {
-            background: #f1f5f9; border-bottom: 1px solid #e2e8f0;
-            cursor: zoom-in; position: relative; overflow: hidden;
-            max-height: 188px; display: flex; align-items: flex-start; justify-content: center;
-        }
-        .tcard-shot img { width: 100%; height: auto; display: block; transition: transform 0.4s; }
-        .tcard-shot:hover img { transform: scale(1.03); }
-        .tcard-shot::after {
-            content: ""; position: absolute; inset: 0;
-            background: linear-gradient(to bottom, transparent 55%, rgba(241,245,249,0.95) 100%);
-            pointer-events: none;
-        }
-        .tcard-zoom {
-            position: absolute; bottom: 8px; left: 8px; z-index: 2;
-            background: rgba(15,23,42,0.78); color: #fff; font-size: 11px; font-weight: 700;
-            padding: 4px 9px; border-radius: 999px; display: flex; align-items: center; gap: 4px;
-            backdrop-filter: blur(4px);
-        }
-        .tcard-badge {
-            display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
-            background: #fef9c3; color: #854d0e; font-size: 11px; font-weight: 800;
-            padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
-        }
-
-        /* CTA pulse */
-        @keyframes ctaPulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(132,204,22,0.4); }
-            50% { box-shadow: 0 0 0 12px rgba(132,204,22,0); }
-        }
-        .cta-pulse { animation: ctaPulse 2.5s ease-in-out infinite; }
-
-        /* Lightbox */
-        #lightbox { display: none; position: fixed; z-index: 3000; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.88); justify-content: center; align-items: center; backdrop-filter: blur(6px); }
-        #lightbox.open { display: flex; }
-        #lightbox img { max-width: 92%; max-height: 92%; border-radius: 10px; box-shadow: 0 0 60px rgba(0,0,0,0.6); }
-        #lightbox-close { position: absolute; top: 24px; right: 28px; color: white; font-size: 44px; cursor: pointer; line-height: 1; }
-
-        /* Terms modal */
-        #terms-modal { display: none; position: fixed; z-index: 2000; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.75); justify-content: center; align-items: center; padding: 16px; backdrop-filter: blur(8px); }
-        #terms-modal.open { display: flex; }
-
-        /* Scrollbar hide */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        #back-to-top { position: fixed; bottom: 28px; left: 28px; z-index: 99; opacity: 0; visibility: hidden;
-            transition: all 0.3s ease; transform: translateY(12px); }
-        #back-to-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
-
-        .zoomable { cursor: zoom-in; transition: transform 0.3s ease; }
-        .zoomable:hover { transform: scale(1.02); }
-
-        /* Guarantee badge */
-        .badge-guarantee { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 2px solid #f59e0b; }
-
-        /* ===== STAGGER FEATURES ===== */
-        .feature-card-stagger {
-            opacity: 0;
-            transform: translateY(80px) scale(0.95);
-            transition: opacity 0.7s cubic-bezier(.22,1,.36,1),
-                        transform 0.7s cubic-bezier(.22,1,.36,1);
-        }
-        .feature-card-stagger.pop {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-        .feat-connector {
-            width: 2px; height: 36px;
-            background: linear-gradient(to bottom, rgba(132,204,22,0.5), rgba(132,204,22,0.05));
-            margin: 0 auto;
-            opacity: 0;
-            transition: opacity 0.5s ease 0.25s;
-        }
-        .feat-connector.pop { opacity: 1; }
-        .feat-num {
-            font-size: 3.5rem; font-weight: 900; line-height: 1;
-            color: rgba(132,204,22,0.12);
-            user-select: none; position: absolute; top: 0; left: 0;
-        }
-
-        /* ===== NAV DROPDOWN (בסגנון SwiftCollect) ===== */
-        .nav-dropdown { position: relative; }
-        .nav-dropdown-menu {
-            position: absolute; top: 100%; right: 0; margin-top: 10px;
-            min-width: 280px; background: #fff; border-radius: 16px;
-            box-shadow: 0 20px 50px -12px rgba(0,0,0,0.4); border: 1px solid rgba(0,0,0,0.06);
-            padding: 8px; opacity: 0; visibility: hidden; transform: translateY(8px);
-            transition: all 0.22s cubic-bezier(.22,1,.36,1); z-index: 60;
-        }
-        .nav-dropdown:hover .nav-dropdown-menu,
-        .nav-dropdown:focus-within .nav-dropdown-menu {
-            opacity: 1; visibility: visible; transform: translateY(0);
-        }
-        .nav-dd-item {
-            display: flex; align-items: center; gap: 12px; padding: 11px 12px;
-            border-radius: 10px; transition: background 0.15s; cursor: pointer;
-        }
-        .nav-dd-item:hover { background: #f0fdf4; }
-        .nav-dd-icon {
-            width: 36px; height: 36px; border-radius: 9px; display: flex;
-            align-items: center; justify-content: center; flex-shrink: 0;
-            background: #dcfce7; color: #16a34a;
-        }
-
-        /* ===== FEATURE TABS ===== */
-        .ftab-btn {
-            display: flex; align-items: center; gap: 8px; padding: 12px 20px;
-            border-radius: 14px; font-weight: 700; font-size: 0.95rem;
-            color: #475569; background: transparent; border: 1px solid transparent;
-            transition: all 0.2s; white-space: nowrap; cursor: pointer;
-        }
-        .ftab-btn:hover { color: #16a34a; background: #f0fdf4; }
-        .ftab-btn.active {
-            color: #fff; background: linear-gradient(135deg,#16a34a,#22c55e);
-            box-shadow: 0 8px 20px -6px rgba(132,204,22,0.55); border-color: transparent;
-        }
-        .ftab-panel { display: none; }
-        .ftab-panel.active { display: block; animation: ftabFade 0.45s cubic-bezier(.22,1,.36,1); }
-        @keyframes ftabFade {
-            from { opacity: 0; transform: translateY(16px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .ftab-nav.no-scrollbar { overflow-x: auto; }
-        /* חלון הפתיחה (intro-modal): הגדלת כל הטקסט ב-15% */
-        #intro-modal .text-sm  { font-size: 1.006rem !important; }  /* 0.875rem +15% */
-        #intro-modal .text-lg  { font-size: 1.294rem !important; }  /* 1.125rem +15% */
-        #intro-modal .text-2xl { font-size: 1.725rem !important; }  /* 1.5rem +15% */
-        #intro-modal .text-3xl { font-size: 2.156rem !important; }  /* 1.875rem +15% */
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תכל׳ס | סוף-סוף סדר בעסק. עד השקל האחרון.</title>
+<meta name="description" content="תוכנה לניהול העסק, לעצמאים. למי צריך לחזור, מה צריך לסיים ומה עוד לא שולם.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="תכל׳ס">
+<meta property="og:title" content="סוף-סוף סדר בעסק. עד השקל האחרון.">
+<meta property="og:description" content="תוכנה לניהול העסק, לעצמאים. למי צריך לחזור, מה צריך לסיים ומה עוד לא שולם.">
+<link rel="canonical" href="https://tachles-promo.pages.dev/">
+<meta property="og:url" content="https://tachles-promo.pages.dev/">
+<meta property="og:image" content="https://tachles-promo.pages.dev/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/x-icon" href="תכלס.ico">
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "83092bfbb5b149bfb9d965017494f5b2"}'></script>
+<link rel="stylesheet" href="home.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
-<body class="text-slate-800">
+<body>
+<svg class="defs" width="0" height="0" aria-hidden="true">
+  <symbol id="mark" viewBox="198 93 201 213">
+    <path class="mk-n" d="M270 177V113l20-18h39l-28 25v57zM200 229v-27l25-25h172l-24 25H227zM270 229l31-26v77h28l-24 24h-35z"/>
+    <path class="mk-l" d="M301 177v-57l28-25v82zM200 229l27-27h74l-31 27zM301 203h72l24-25v35l-21 16h-47v51h-28z"/>
+  </symbol>
+</svg>
 
-<div id="progress-bar"></div>
+<!-- העוגן: מסגרת כהה כמו במערכת עצמה. פס עליון עם הניווט, ובצד התפריט האמיתי של תכל׳ס -->
+<header class="bar">
+  <a class="logo" href="#top" aria-label="תכל׳ס, לראש הדף"><svg aria-hidden="true"><use href="#mark"/></svg><span>תכל׳ס</span></a>
+  <nav class="nav" aria-label="ראשי"><a href="#tour"><span>מה יש </span>במערכת</a><a href="#collect">גבייה</a><a href="#agent"><span>חיבור ל-</span>Claude</a><a href="#videos">סרטונים</a><a href="#said" class="wide">המלצות</a><a href="#price">מחיר</a><a href="#faq">שאלות</a></nav>
+  <a class="login" href="https://tacles.vercel.app/">כניסה ללקוחות</a>
+  <a class="btn" href="https://tacles.vercel.app/?demo=1">לדמו</a>
+</header>
+<aside class="rail" aria-label="מסכי המערכת">
+  <div class="tabs" role="tablist" aria-label="מסכי המערכת" aria-orientation="vertical">
+    <button type="button" role="tab" id="tab-0" aria-controls="p-0" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>ראשי</span></button>
+    <button type="button" role="tab" id="tab-1" aria-controls="p-1" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>ניהול לקוחות</span></button>
+    <button type="button" role="tab" id="tab-2" aria-controls="p-2" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg><span>פרויקטים</span></button>
+    <button type="button" role="tab" id="tab-3" aria-controls="p-3" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg><span>פניות</span></button>
+    <button type="button" role="tab" id="tab-4" aria-controls="p-4" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg><span>כספים</span></button>
+    <button type="button" role="tab" id="tab-5" aria-controls="p-5" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg><span>חשבוניות</span></button>
+    <button type="button" role="tab" id="tab-6" aria-controls="p-6" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>יומן ומשימות</span></button>
+    <button type="button" role="tab" id="tab-7" aria-controls="p-7" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg><span>דוחות ומס</span></button>
+  </div>
+  <p class="hint">אלה המסכים של תכל׳ס. <br>לחצו כדי לראות אותם.</p>
+</aside>
 
-<!-- (לייטבוקס ומודל תקנון מוזרקים מ-shared.js) -->
-
-<!-- ===== INTRO MODAL ===== -->
-<div id="intro-modal" class="fixed inset-0 z-[200] items-center justify-center bg-black/70 backdrop-blur-sm p-4" style="display:none">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-5xl w-full relative overflow-hidden flex flex-col md:flex-row min-h-[500px] border border-white/20 animate-bounce-in">
-        <button onclick="closeIntroModal()" class="absolute top-4 left-4 z-30 text-slate-400 hover:text-slate-600 bg-white/90 rounded-full p-2 transition shadow-md">
-            <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-        <div class="w-full md:w-1/2 p-8 md:p-12 bg-white flex flex-col justify-center">
-            <h2 class="text-3xl font-black text-slate-900 mb-2 leading-tight">רגע אחד...</h2>
-            <h3 class="text-lg font-bold text-red-600 mb-6 flex items-center gap-2">
-                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-                למי המערכת <span class="underline decoration-red-200 decoration-4 underline-offset-4">לא מתאימה?</span>
-            </h3>
-            <div class="space-y-4">
-                <div class="flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center text-red-500 shrink-0"><i data-lucide="brain-circuit" class="w-4 h-4"></i></div>
-                    <p class="text-slate-600 text-sm">אם אתם בונים על <strong>"נס"</strong> שפתאום תיזכרו בלקוח שפגשתם ברחוב ושכח לשלם...</p>
-                </div>
-                <div class="flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center text-red-500 shrink-0"><i data-lucide="sticky-note" class="w-4 h-4"></i></div>
-                    <p class="text-slate-600 text-sm">אם אתם מעדיפים לנהל עסקים על גבי <strong>פתקים אקראיים</strong> שנמצאו רגע לפני הפח...</p>
-                </div>
-                <div class="flex items-start gap-3">
-                    <div class="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center text-red-500 shrink-0"><i data-lucide="search" class="w-4 h-4"></i></div>
-                    <p class="text-slate-600 text-sm">או אם התחביב שלכם הוא <strong>לנבור בארכיון המייל</strong> כדי להבין מה סוכם "בערך"...</p>
-                </div>
-            </div>
-            <div class="mt-6 pt-5 border-t border-slate-100">
-                <p class="text-red-700 font-bold text-center bg-red-50 py-3 rounded-lg border border-red-100 text-sm">המערכת הזו פשוט לא בשבילכם! 😅</p>
-            </div>
-        </div>
-        <div class="w-full md:w-1/2 bg-slate-900 p-8 md:p-12 text-white flex flex-col justify-center relative overflow-hidden border-r-4 border-brand-600">
-            <div class="absolute top-0 right-0 w-48 h-48 bg-brand-500/10 rounded-full -mr-12 -mt-12 blur-3xl"></div>
-            <div class="relative z-10">
-                <h3 class="text-2xl font-black mb-5 text-white">אבל... <span class="text-brand-400">אם אתם רציניים:</span></h3>
-                <div class="space-y-4 mb-8">
-                    <div class="flex items-center gap-3"><div class="bg-brand-600/20 p-2 rounded-lg text-brand-400"><i data-lucide="layout-grid" class="w-5 h-5"></i></div><span class="text-sm font-medium text-slate-100">רוצים סוף-סוף את <strong>כל העסק מסודר</strong> במקום אחד</span></div>
-                    <div class="flex items-center gap-3"><div class="bg-brand-600/20 p-2 rounded-lg text-brand-400"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div><span class="text-sm font-medium text-slate-100">רוצה לדעת כמה נשאר לך <strong>אחרי</strong> כל המיסים</span></div>
-                    <div class="flex items-center gap-3"><div class="bg-brand-600/20 p-2 rounded-lg text-brand-400"><i data-lucide="wallet" class="w-5 h-5"></i></div><span class="text-sm font-medium text-slate-100">רוצים שכל שקל שמגיע לכם ייכנס</span></div>
-                    <div class="flex items-center gap-3"><div class="bg-brand-600/20 p-2 rounded-lg text-brand-400"><i data-lucide="shield-check" class="w-5 h-5"></i></div><span class="text-sm font-medium text-slate-100">רוצה להגיע לנובמבר בלי הפתעות ממס הכנסה</span></div>
-                    <div class="flex items-center gap-3"><div class="bg-brand-600/20 p-2 rounded-lg text-brand-400"><i data-lucide="zap" class="w-5 h-5"></i></div><span class="text-sm font-medium text-slate-100">להפוך בלאגן לכסף מזומן בקליק</span></div>
-                </div>
-                <button onclick="closeIntroModal()" class="w-full bg-brand-600 hover:bg-brand-500 text-white font-black py-4 px-6 rounded-xl shadow-xl hover:scale-[1.02] transition flex items-center justify-center gap-2">
-                    <span>כן, זה בדיוק אני — תנו לי להיכנס</span>
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                </button>
-                <a href="https://tacles.vercel.app/?demo=1" target="_blank" rel="noopener" onclick="closeIntroModal()" class="block w-full mt-3 text-center text-brand-300 hover:text-white text-sm transition border border-brand-500/30 hover:border-brand-400 py-3 px-4 rounded-xl">
-                    <i data-lucide="play-circle" class="inline w-4 h-4 ml-1"></i>
-                    או נסה דמו חינמי קודם
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<!-- ===== STICKY NAV ===== -->
-<header id="navbar" class="fixed w-full top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800/60"></header>
-
-<!-- ============================================================ -->
-<!-- SECTION 1 — HOOK (הפתיח שמעצר את הגלילה)                    -->
-<!-- ============================================================ -->
-<section class="hero-bg pt-28 pb-0 overflow-hidden relative min-h-screen flex flex-col justify-center">
-    <!-- עיגול פחם דקורטיבי מאחורי הכותרת -->
-    <div class="hero-circle" aria-hidden="true"></div>
-
-    <!-- סמל הפלוס מהמותג מאחורי הכותרת -->
-    <svg class="hero-plus" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
-        <path d="M40 8 h20 v32 h32 v20 h-32 v32 h-20 v-32 h-32 v-20 h32 z"/>
-    </svg>
-
-    <div class="container mx-auto px-4 relative z-10 py-20">
-
-        <!-- HERO דו-טורי: כותרת מצד אחד, הסבר מהצד -->
-        <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center mt-12 lg:mt-24 mb-8 lg:mb-10">
-            <!-- צד הכותרת -->
-            <div class="text-center lg:text-right">
-                <div class="inline-flex items-center gap-2 bg-brand-50 border border-brand-200 text-brand-700 px-4 py-1.5 rounded-full text-sm font-bold mb-10 reveal">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                    למה תכל׳ס?
-                </div>
-                <h1 class="text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-[1.15] text-white reveal">
-                    סוף-סוף<br>
-                    <span class="text-brand-400">סדר בעסק</span>.<br>
-                    <span class="text-slate-300 text-3xl md:text-5xl lg:text-6xl block mt-3 font-extrabold">עד <span class="text-white underline decoration-brand-400 decoration-4 underline-offset-4">השקל האחרון</span>.</span>
-                </h1>
-            </div>
-
-            <!-- צד ההסבר -->
-            <div class="text-center lg:text-right reveal">
-                <p class="text-xl md:text-2xl text-slate-600 max-w-xl mx-auto lg:mr-0 mb-6 leading-relaxed font-medium">
-                    כל לקוח, כל פרויקט, כל תשלום — מסודר מול העיניים.
-                    רואים מיד מי חייב לך, שולחים דרישת תשלום בקליק —
-                    <strong class="text-slate-900 font-bold">ויודעים כל יום כמה באמת נשאר לך בכיס, אחרי מס, ביטוח לאומי ומע"מ.</strong>
-                </p>
-                <p class="text-base text-slate-500 max-w-xl mx-auto lg:mr-0 mb-10 font-medium">
-                    אותה מערכת חכמה — <strong class="text-slate-700">על המחשב שלך או מכל מקום בענן. אתה בוחר.</strong>
-                </p>
-
-                <!-- DUAL CTA — שטוח, רגוע, on-brand -->
-                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start items-center mb-6 reveal">
-                    <a href="https://tacles.vercel.app/?demo=1" target="_blank" rel="noopener"
-                       class="group bg-brand-500 hover:bg-brand-600 text-slate-900 px-8 py-4 rounded-xl text-lg font-black transition-all duration-200 flex items-center gap-3 shadow-sm hover:shadow-md hover:-translate-y-0.5">
-                        <i data-lucide="play-circle" class="w-6 h-6"></i>
-                        נסה דמו חינמי — עכשיו
-                    </a>
-                    <a href="pricing.html"
-                        class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 px-7 py-4 rounded-xl text-base font-bold transition-all duration-200 flex items-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5">
-                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-                        בחר את הגרסה שלך — מ-3 תשלומים של 310 ₪
-                    </a>
-                </div>
-                <p class="text-slate-500 text-sm reveal">
-                    דמו מלא עם נתוני דוגמה • ללא הרשמה • ללא כרטיס אשראי
-                </p>
-            </div>
-        </div>
-
-        <!-- HERO SCREENSHOT — חלון דפדפן בהיר מינימלי -->
-        <div class="browser-light mx-auto max-w-5xl reveal">
-            <div class="browser-light-bar">
-                <div class="w-3 h-3 rounded-full bg-red-400"></div>
-                <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
-                <div class="w-3 h-3 rounded-full bg-green-400"></div>
-                <span class="text-xs text-slate-500 mr-3 font-medium">תכל׳ס — דשבורד ראשי</span>
-            </div>
-            <img src="shot-dashboard-net.jpg"
-                 alt="תכל׳ס — דשבורד ראשי, נטו אמיתי וצפי הכנסות"
-                 loading="lazy" decoding="async"
-                 class="w-full h-auto object-cover zoomable block" onclick="openLightbox(this.src)">
-        </div>
-    </div>
-
-    <!-- מעבר רך לסקשן הכהה -->
-    <div class="hero-fade-bottom"></div>
-
-    <!-- SCROLL INDICATOR -->
-    <div class="text-center pb-0 mt-0 animate-bounce text-slate-400 relative z-10">
-        <i data-lucide="chevrons-down" class="w-6 h-6 mx-auto"></i>
-    </div>
+<div class="page">
+<section id="top" class="wrap hero" aria-labelledby="h1">
+  <h1 id="h1">סוף-סוף סדר בעסק.<br>עד השקל האחרון.</h1>
+  <div>
+    <p><b>תוכנה לניהול עסק, לעצמאים.</b><br>כל לקוח, כל פרויקט וכל תשלום מסודרים מול העיניים. רואים מיד מי עוד לא שילם, וכמה.</p>
+    <div class="go"><a class="btn" href="https://tacles.vercel.app/?demo=1">נסו את הדמו, בלי הרשמה</a><a class="watch" href="video/tadmit.mp4" data-v="0">סרטון קצר, דקה אחת</a></div>
+    <p class="calm">בדמו יש נתונים לדוגמה, ואפשר ללחוץ ולשנות. רק מיילים וקבלות לא יוצאים ממנו.</p>
+  </div>
 </section>
 
-<!-- ============================================================ -->
-<!-- SECTION 2 — SOCIAL PROOF BAR (אמון ראשוני)                  -->
-<!-- ============================================================ -->
-<section class="bg-slate-900 border-y border-slate-800 py-5">
-    <div class="container mx-auto px-2 max-w-7xl">
-<div class="flex flex-wrap justify-center items-center gap-x-4 lg:gap-x-6 xl:gap-x-8 gap-y-3 text-slate-200 text-xs md:text-sm font-semibold antialiased">            <span class="flex items-center gap-2 whitespace-nowrap"><i data-lucide="layout-grid" class="w-4 h-4 text-brand-500"></i>כל העסק במקום אחד</span>
-            <span class="flex items-center gap-2 whitespace-nowrap"><i data-lucide="eye" class="w-4 h-4 text-brand-500"></i>רואה תמיד מי חייב כמה</span>
-            <span class="flex items-center gap-2 whitespace-nowrap"><i data-lucide="trending-up" class="w-4 h-4 text-brand-500"></i>נטו אמיתי בזמן אמת</span>
-            <span class="flex items-center gap-2 whitespace-nowrap"><i data-lucide="monitor-smartphone" class="w-4 h-4 text-brand-500"></i>על המחשב שלך או בענן — אתה בוחר</span>
-            <span class="flex items-center gap-2 whitespace-nowrap"><i data-lucide="shield-check" class="w-4 h-4 text-brand-500"></i>מותאם לחוקי המס 2026</span>
-            <span class="flex items-center gap-2 whitespace-nowrap"><i data-lucide="user-check" class="w-4 h-4 text-brand-500"></i>תמיכה אישית מהמפתח</span>
-            <span class="flex items-center gap-2 whitespace-nowrap"><i data-lucide="refresh-cw" class="w-4 h-4 text-brand-500"></i>עדכונים חינם לנצח</span>
-            
-        </div>
+<main>
+  <section id="tour" class="wrap" aria-label="מה יש במערכת">
+    <div class="panel" id="p-0" role="tabpanel" aria-labelledby="tab-0" tabindex="0">
+      <h2 class="sr">המסך הראשי</h2>
+      <div class="shot"><span class="only-d noted"><svg class="ring" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M168 13C120-1 38 1 14 24c-22 22 6 46 84 50 62 3 98-14 95-38C190 14 130 3 74 10"/></svg><span class="hand">עוד לא שילמו לכם</span><svg class="arrow" viewBox="0 0 60 40" aria-hidden="true"><path d="M4 8c18-6 36 2 46 24M38 27l13 6 4-14"/></svg><img src="img/s-home.jpg" width="2400" height="1521" alt="המסך הראשי: כסף לגבייה, לידים חמים, הכנסות, הוצאות, רווח נקי, מעשר ומשימות קרובות"></span><span class="only-m"><img loading="lazy" src="img/s-home-m1.jpg" width="828" height="168" alt="במסך הראשי: לידים חמים, וכסף לגבייה 20,886 שקל"><img loading="lazy" src="img/s-home-m2.jpg" width="712" height="460" alt="רווח נקי החודש, וכמה לשמור למע״מ"><img loading="lazy" src="img/s-home-m3.jpg" width="1048" height="360" alt="מעשר: כמה נשאר להפריש"></span></div>
     </div>
-</section>
-
-<!-- ============================================================ -->
-<!-- STATS STRIP — תוצאות במספרים (placeholder לעדויות אמיתיות)  -->
-<!-- ============================================================ -->
-<section class="py-16 bg-clean">
-    <div class="container mx-auto px-4 max-w-5xl">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div class="reveal">
-                <div class="text-4xl md:text-5xl font-extrabold text-brand-600 stat-number">מ-3×310&#8362;</div>
-                <p class="text-slate-500 text-sm mt-2 font-light">Desktop ב-3 תשלומים · Web ב-4 תשלומים</p>
-            </div>
-            <div class="reveal" style="transition-delay:0.08s">
-                <div class="text-4xl md:text-5xl font-extrabold text-brand-600 stat-number">10 שנים</div>
-                <p class="text-slate-500 text-sm mt-2 font-light">ההיסטוריה הפיננסית שלך נשמרת</p>
-            </div>
-            <div class="reveal" style="transition-delay:0.16s">
-                <div class="text-4xl md:text-5xl font-extrabold text-brand-600 stat-number">בזמן אמת</div>
-                <p class="text-slate-500 text-sm mt-2 font-light">נטו מעודכן על כל פעולה</p>
-            </div>
-            <div class="reveal" style="transition-delay:0.24s">
-                <div class="text-4xl md:text-5xl font-extrabold text-brand-600 stat-number">3</div>
-                <p class="text-slate-500 text-sm mt-2 font-light">תוכנות חשבוניות מחוברות</p>
-            </div>
-        </div>
+    <div class="panel" id="p-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+      <h2>כמה נשאר לגבות מכל לקוח.</h2>
+      <div class="cust">
+        <div class="shot"><picture><source media="(max-width: 640px)" srcset="img/s-cust-m.jpg" width="434" height="1000"><img loading="lazy" src="img/s-cust.jpg" width="1366" height="876" alt="מסך הלקוחות: 11 לקוחות, 132,150 שקל לגבייה, והסכום ליד כל שם"></picture></div>
+        <div class="debts"><p><b>132,150 ₪</b> נשארו לגבות מ-8 לקוחות</p><p class="small">זה כולל תשלומים שעוד לא הגיע הזמן שלהם. מתוך הסכום הזה, 20,886 ₪ כבר צריך לשלם עכשיו, וזה מה שרואים במסך הראשי.</p><ul><li style="--v:100.0%"><span>ישראל גולדשטיין</span><b>35,400 ₪</b></li><li style="--v:80.0%"><span>אברהם וייס</span><b>28,320 ₪</b></li><li style="--v:70.0%"><span>עו״ד מנחם פרידמן</span><b>24,780 ₪</b></li><li style="--v:60.0%"><span>רהיטי לנדאו</span><b>21,240 ₪</b></li><li style="--v:24.0%"><span>דוד רוזנברג</span><b>8,496 ₪</b></li><li style="--v:39.3%"><span>ועוד שלושה</span><b>13,914 ₪</b></li></ul></div>
+      </div>
     </div>
-</section>
-
-<!-- ============================================================ -->
-<!-- SECTION 3 — PAIN (הכאב שמזהה ומחבר)                        -->
-<!-- ============================================================ -->
-<section id="pain" class="py-24 bg-clean relative overflow-hidden">
-    <div class="container mx-auto px-4 max-w-5xl relative z-10">
-
-        <div class="text-center mb-16 reveal">
-            <span class="bg-slate-100 text-slate-600 border border-slate-200 px-4 py-1.5 rounded-full font-semibold text-sm inline-block mb-5">מכיר את זה?</span>
-            <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-4 text-slate-900">
-                3 הרגעים שכל עצמאי בישראל<br>
-                <span class="text-brand-600">פחד לחוות — וחווה בכל זאת</span>
-            </h2>
-            <p class="text-xl text-slate-500 max-w-2xl mx-auto font-light">אם אחד מהם מוכר לך, הגעת למקום הנכון.</p>
-        </div>
-
-        <div class="grid md:grid-cols-3 gap-6 mb-14">
-            <div class="bg-navy-800 border border-brand-500/30 rounded-3xl p-8 shadow-lg hover:shadow-xl hover:border-brand-500/60 transition reveal">
-                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-brand-400 mb-5"><i data-lucide="hourglass" class="w-5 h-5"></i></div>
-                <h3 class="font-bold text-lg text-white mb-2.5">כסף שלך תקוע אצל לקוחות</h3>
-                <p class="text-slate-300 leading-relaxed text-sm font-light">סיימת עבודה. הלקוח "ישלם ב-15". ה-15 עבר. לא נעים להזכיר, ובלי מעקב — שוכחים. <span class="text-white font-semibold">שכחת = ויתרת על הכסף.</span></p>
-                <div class="mt-5 pt-4 border-t border-brand-500/20 text-xs text-brand-400 font-semibold">כסף שלא גובים בזמן — חלקו לא נגבה לעולם</div>
-            </div>
-            <div class="bg-navy-800 border border-brand-500/30 rounded-3xl p-8 shadow-lg hover:shadow-xl hover:border-brand-500/60 transition reveal" style="transition-delay:0.08s">
-                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-brand-400 mb-5"><i data-lucide="layers" class="w-5 h-5"></i></div>
-                <h3 class="font-bold text-lg text-white mb-2.5">העסק מפוזר על 4 כלים</h3>
-                <p class="text-slate-300 leading-relaxed text-sm font-light">אקסל להכנסות, פתקים למשימות, מיילים להצעות, ותוכנה נפרדת לחשבוניות. אתה המסנכרן — <span class="text-white font-semibold">וכל פעם משהו נופל בין הכיסאות.</span></p>
-                <div class="mt-5 pt-4 border-t border-brand-500/20 text-xs text-brand-400 font-semibold">כל עדכון ידני = עוד מקום לטעות ולשכוח</div>
-            </div>
-            <div class="bg-navy-800 border border-brand-500/30 rounded-3xl p-8 shadow-lg hover:shadow-xl hover:border-brand-500/60 transition reveal" style="transition-delay:0.16s">
-                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-brand-400 mb-5"><i data-lucide="phone-call" class="w-5 h-5"></i></div>
-                <h3 class="font-bold text-lg text-white mb-2.5">הטלפון המלחיץ בנובמבר</h3>
-                <p class="text-slate-300 leading-relaxed text-sm font-light">רואה החשבון מתקשר: <span class="text-white font-semibold">"אתה חייב עוד 22,000₪."</span> היית בטוח שהוא טועה. הוא לא טועה. הכסף שחשבת שהוא שלך — נעלם למיסים.</p>
-                <div class="mt-5 pt-4 border-t border-brand-500/20 text-xs text-brand-400 font-semibold">קורה ל-73% מהעצמאיים לפחות פעם אחת</div>
-            </div>
-        </div>
-
-        <div class="bg-white border border-slate-100 rounded-3xl p-8 md:p-10 text-center reveal max-w-3xl mx-auto shadow-sm">
-            <p class="text-xl md:text-2xl font-extrabold text-slate-900 leading-relaxed mb-3">הפתרונות הקיימים <span class="text-brand-600">לא עובדים עבורך.</span></p>
-            <p class="text-slate-500 leading-relaxed font-light">אקסל דורש שעות עדכון ידני. תוכנות המנוי הגדולות עולות 49–149₪ לחודש לנצח — ולא מבינות מה זה עוסק פטור. רואה חשבון עונה פעם בשנה. <strong class="text-slate-800 font-semibold">אף אחד לא עושה לך סדר אמיתי — ולא מראה לך מי חייב לך וכמה נשאר לך נטו, היום.</strong></p>
-        </div>
+    <div class="panel" id="p-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0">
+      <h2>הלקוח שואל כמה נשאר לו לשלם? התשובה מולכם.</h2>
+      <p class="sub">בכל פרויקט רואים את המחיר, את שעות העבודה ואת שלבי התשלום: מה שולם, מה השלב הבא וכמה עוד נשאר.</p>
+      <div class="shot"><span class="only-d"><img loading="lazy" src="img/s-proj.jpg" width="1944" height="1044" alt="פרויקט של אברהם וייס, עיצוב אתר תדמית: התקבלו 14,160, נשארו 28,320, ושלושה שלבי תשלום"></span><span class="only-m"><img loading="lazy" src="img/s-proj-m1.jpg" width="672" height="260" alt="הפרויקט של אברהם וייס: התקבלו 14,160 שקל ונשארו 28,320"><img loading="lazy" src="img/s-proj-m2.jpg" width="968" height="260" alt="שלבי התשלום: המקדמה שולמה, גמר החשבון עוד לא"></span></div>
     </div>
-</section>
-
-<!-- ============================================================ -->
-<!-- SECTION 4 — FOUNDER STORY (אמון ואותנטיות)                  -->
-<!-- ============================================================ -->
-<section class="py-24 bg-white border-b border-slate-100">
-    <div class="container mx-auto px-4 max-w-4xl">
-        <div class="grid md:grid-cols-5 gap-12 items-center">
-            <div class="md:col-span-2 reveal">
-                <div class="relative">
-                    <div class="aspect-square rounded-3xl bg-gradient-to-br from-brand-500 to-brand-800 p-1 shadow-2xl">
-                        <div class="w-full h-full rounded-3xl bg-slate-900 flex flex-col items-center justify-center text-center px-7 py-8">
-                            <span class="text-brand-400 text-6xl font-black leading-none mb-3" style="font-family:Georgia,serif;">&#8221;</span>
-                            <p class="text-white text-xl md:text-2xl font-black leading-snug">
-                                עבדתי והכנסתי —<br>
-                                <span class="text-brand-400">ולא ידעתי מה נשאר לי.</span>
-                            </p>
-                            <div class="mt-6 pt-5 border-t border-white/10 w-full">
-                                <p class="text-slate-300 text-sm font-semibold">מייסד תכל׳ס</p>
-                                <p class="text-slate-500 text-xs mt-0.5">עצמאי, בדיוק כמוך</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="md:col-span-3 space-y-5 reveal">
-                <span class="bg-brand-100 text-brand-700 px-4 py-1 rounded-full font-bold text-sm inline-block">
-                    מי בנה את תכל׳ס ולמה
-                </span>
-                <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tighter leading-tight">
-                    עצמאי שנמאס לו לנחש<br>
-                    <span class="text-brand-600">כמה הוא מרוויח.</span>
-                </h2>
-                <p class="text-slate-600 leading-relaxed text-lg">
-                    שנים ניהלתי עסק עם אקסל, פתקים ומיילים.
-                    ידעתי כמה <em>הכנסתי</em>. לא ידעתי כמה <strong class="text-slate-900">נשאר</strong>.
-                    כל פגישה עם רואה החשבון הייתה הפתעה — לרוב לא נעימה.
-                </p>
-                <p class="text-slate-600 leading-relaxed">
-                    חיפשתי תוכנה שתגיד לי:
-                    <strong class="text-slate-900 text-lg">"אחרי מס, ביטוח לאומי ומע"מ — נשאר לך X₪."</strong>
-                    לא מצאתי. התוכנות בישראל בנויות לחשבי שכר ולחברות — לא לעצמאי שיושב לבד מול לקוח.
-                </p>
-                <p class="text-slate-600 leading-relaxed">
-                    אז בניתי אותה בעצמי.
-                    כל פיצ'ר בתכל׳ס — <strong class="text-brand-600">נולד מבעיה אמיתית בעסק אמיתי.</strong>
-                </p>
-                <div class="flex flex-wrap gap-2 pt-2">
-                    <span class="bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1.5 rounded-full">אדריכלים ומהנדסים</span>
-                    <span class="bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1.5 rounded-full">מעצבים</span>
-                    <span class="bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1.5 rounded-full">יועצים ומאמנים</span>
-                    <span class="bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1.5 rounded-full">מתכנתים</span>
-                    <span class="bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1.5 rounded-full">פרילנסרים בכל תחום</span>
-                </div>
-            </div>
-        </div>
+    <div class="panel" id="p-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0">
+      <h2>מישהו התעניין? לא שוכחים לחזור אליו.</h2>
+      <p class="sub">כל פנייה נשמרת עם הטלפון, מה הלקוח ביקש וכמה הצעתם לו. קובעים מתי לחזור אליו, והתזכורת מופיעה במשימות.</p>
+      <div class="shot"><picture><source media="(max-width: 640px)" srcset="img/s-leads-m.jpg" width="1100" height="572"><img loading="lazy" src="img/s-leads.jpg" width="2244" height="784" alt="כרטיסי פניות, ובכל אחד שם, טלפון, שירות והצעת מחיר"></picture></div>
     </div>
-</section>
-
-<!-- ============================================================ -->
-<!-- SECTION 5 — SOCIAL PROOF + TESTIMONIALS (הועלה למעלה)        -->
-<!-- ============================================================ -->
-<section id="proof" class="py-24 bg-white border-b border-slate-100">
-    <div class="container mx-auto px-4 max-w-5xl">
-        <div class="text-center mb-14 reveal">
-            <span class="bg-yellow-100 text-yellow-800 px-4 py-1 rounded-full font-bold text-sm inline-block mb-5">
-                מה אומרים משתמשים
-            </span>
-            <h2 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter mb-3">
-                מילה אחת חוזרת שוב ושוב:<br>
-                <span class="text-brand-600">"סדר".</span>
-            </h2>
-        </div>
-
-        <!-- כרטיסי ההמלצות מרונדרים אוטומטית מהמערך testimonials שבסקריפט למטה.
-             להוספת המלצה: מוסיפים פריט למערך + תמונה לתיקיית testimonials/ — וזהו. -->
-        <div id="testimonials-grid" class="grid md:grid-cols-3 gap-6 items-stretch"></div>
-
-        <!-- MID-PAGE CTA -->
-        <div class="mt-16 dark-float p-10 md:p-14 text-center text-white reveal glow-green">
-            <h3 class="text-2xl md:text-3xl font-black tracking-tighter mb-3">
-                מוכן לראות מה <em class="not-italic text-brand-400">באמת</em> נשאר לך?
-            </h3>
-            <p class="text-slate-300 mb-8 text-lg max-w-lg mx-auto">
-                3 דקות בדמו — ותדע אם תכל׳ס בשבילך. ללא הרשמה, ללא כרטיס אשראי.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="https://tacles.vercel.app/?demo=1" target="_blank" rel="noopener"
-                   class="bg-brand-500 hover:bg-brand-400 text-slate-900 px-10 py-4 rounded-xl text-lg font-black transition hover:scale-105 flex items-center justify-center gap-2 glow-green">
-                    <i data-lucide="play-circle" class="w-5 h-5"></i>
-                    פתח דמו חינמי — עכשיו
-                </a>
-                <a href="pricing.html"
-                    class="bg-white/10 hover:bg-white/20 border border-white/20 text-white px-8 py-4 rounded-xl font-bold transition flex items-center justify-center gap-2">
-                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-                    למחירון ובחירת גרסה
-                </a>
-            </div>
-        </div>
+    <div class="panel" id="p-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0">
+      <h2>כמה נכנס, כמה יצא וכמה מזה מע״מ.</h2>
+      <p class="sub">כל ההכנסות וההוצאות במסך אחד. אפשר לחפש, לסנן ולהוציא לאקסל.</p>
+      <div class="shot"><span class="only-d"><img loading="lazy" src="img/s-fin.jpg" width="2400" height="901" alt="מסך הכספים: הכנסות 411,600 שקל והוצאות 69,912 שקל זה לצד זה, עם מע״מ ורשימת התנועות"></span><span class="only-m"><img loading="lazy" src="img/s-fin-m1.jpg" width="1264" height="244" alt="סך ההכנסות: 411,600 שקל, ומע״מ 73,980"><img loading="lazy" src="img/s-fin-m2.jpg" width="1272" height="244" alt="סך ההוצאות: 69,912 שקל, ומע״מ 12,287"></span></div>
     </div>
-</section>
-
-<!-- ============================================================ -->
-<!-- SECTION 6 — SOLUTION INTRO (הפתרון — "מה אם...")            -->
-<!-- ============================================================ -->
-<section id="solution" class="py-24 bg-navy-950 text-white relative overflow-hidden">
-    <div class="absolute inset-0 opacity-10">
-        <div class="absolute top-0 left-1/2 w-96 h-96 bg-brand-400 rounded-full blur-3xl -translate-x-1/2"></div>
+    <div class="panel" id="p-5" role="tabpanel" aria-labelledby="tab-5" tabindex="0">
+      <h2>מי שילם ועוד לא קיבל קבלה?</h2>
+      <p class="sub">כל התשלומים שמחכים לקבלה מרוכזים ברשימה אחת. את הקבלה מפיקים מתוך תכל׳ס, דרך החשבון שלכם בריווחית, בחשבונית ירוקה או בסאמיט.</p>
+      <div class="shot"><picture><source media="(max-width: 640px)" srcset="img/s-inv-m.jpg" width="964" height="656"><img loading="lazy" src="img/s-inv.jpg" width="2264" height="896" alt="מסך החשבוניות: תשלומים שהתקבלו ומחכים לקבלה או לחשבונית-קבלה"></picture></div>
     </div>
-    <div class="container mx-auto px-4 max-w-4xl text-center relative z-10">
-        <div class="reveal">
-            <span class="bg-navy-800/60 text-brand-300 border border-brand-500/30 px-4 py-1.5 rounded-full font-bold text-sm inline-block mb-6">
-                הפתרון
-            </span>
-            <h2 class="text-3xl md:text-5xl font-black tracking-tighter mb-6">
-                מה אם הכל היה מסודר מול העיניים —<br>
-                <span class="text-brand-400">מי שילם, מי חייב, מה צפוי</span> — וכמה נשאר לך בכיס?
-            </h2>
-            <p class="text-xl text-slate-100 max-w-3xl mx-auto leading-relaxed mb-10">
-                בלי אקסל, בלי פתקים, בלי לרדוף אחרי מידע. אתה מקליד פעם אחת — והכל מתעדכן לבד.
-                <strong class="text-white">ולמטה מחכה לך המספר שאף תוכנה אחרת לא מראה:
-                כמה באמת נשאר לך, אחרי מס הכנסה, ביטוח לאומי ומע"מ.</strong>
-            </p>
-            <div class="inline-flex items-center gap-3 bg-brand-600/20 border border-brand-500/40 rounded-2xl px-6 py-4 text-brand-300 font-bold text-lg">
-                <i data-lucide="sparkles" class="w-6 h-6 text-brand-400"></i>
-                זה בדיוק מה שתכל׳ס עושה
-            </div>
-        </div>
+    <div class="panel" id="p-6" role="tabpanel" aria-labelledby="tab-6" tabindex="0">
+      <h2>מה צריך לעשות היום, ומה כבר מתעכב.</h2>
+      <p class="sub">יומן בתאריך עברי או לועזי, ולידו בנק המשימות. לא הספקתם משהו? הוא מחכה לכם שם.</p>
+      <div class="shot"><picture><source media="(max-width: 640px)" srcset="img/s-cal-m.jpg" width="732" height="1158"><img loading="lazy" src="img/s-cal.jpg" width="2288" height="1334" alt="לוח חודש טבת עם משימות ושמות לקוחות, ולידו בנק משימות עם משימה שעבר זמנה"></picture></div>
     </div>
-</section>
-
-<!-- ============================================================ -->
-<!-- FLEXIBILITY — גמישות ביצירת לקוח (תקציר → מסך מלא)           -->
-<!-- ============================================================ -->
-<section class="py-24 bg-white border-b border-slate-100 overflow-hidden">
-    <div class="container mx-auto px-4 max-w-5xl relative z-10">
-        <div class="text-center mb-12 reveal">
-            <span class="bg-brand-100 text-brand-700 px-4 py-1.5 rounded-full font-bold text-sm inline-block mb-4">שליטה מלאה בתהליך</span>
-            <h2 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter mb-3">קליטת לקוחות גמישה – <span class="text-brand-600">בדיוק כמו שהעסק שלך צריך</span></h2>
-            <p class="text-lg text-slate-500 max-w-2xl mx-auto">מליד שרק מתעניין, דרך פרויקט מורכב ועד ריטיינר קבוע. המערכת מתאימה את עצמה לכל תרחיש, כדי שאף לקוח לא ילך לאיבוד בין הפתקיות.</p>
-        </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-10">
-            <div class="bg-clean border-2 border-brand-200 rounded-2xl p-6 text-center hover:border-brand-500 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 reveal">
-                <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4 mx-auto"><i data-lucide="mail-plus" class="w-7 h-7"></i></div>
-                <h3 class="font-black text-slate-900 mb-1">פנייה חדשה (ליד)</h3>
-                <p class="text-sm text-slate-500">הלקוח רק פנה? מפיקים הצעת מחיר מעוצבת (PDF) בקליק. ברגע שהוא מאשר, לחיצה אחת הופכת אותו ל"פרויקט פעיל".</p>
-            </div>
-            <div class="bg-clean border-2 border-brand-200 rounded-2xl p-6 text-center hover:border-brand-500 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 reveal">
-                <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4 mx-auto"><i data-lucide="briefcase" class="w-7 h-7"></i></div>
-                <h3 class="font-black text-slate-900 mb-1">פרויקט / עבודה</h3>
-                <p class="text-sm text-slate-500">הלקוח כבר בפנים? מכניסים אותו ישירות כפרויקט מסודר, מגדירים את השירות ופורסים שלבי תשלום. (מעולה גם לעבודה עם קבוצות).</p>
-            </div>
-            <div class="bg-clean border-2 border-brand-200 rounded-2xl p-6 text-center hover:border-brand-500 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 reveal">
-                <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4 mx-auto"><i data-lucide="repeat" class="w-7 h-7"></i></div>
-                <h3 class="font-black text-slate-900 mb-1">מוצר / ריטיינר קבוע</h3>
-                <p class="text-sm text-slate-500">מתאים לשירותים נקודתיים (כמו פגישת ייעוץ בודדת) עם דרישת תשלום מיידית, או להגדרת לקוחות קבועים בחיוב חודשי אוטומטי.</p>
-            </div>
-            <div class="bg-clean border-2 border-brand-200 rounded-2xl p-6 text-center hover:border-brand-500 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 reveal">
-                <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4 mx-auto"><i data-lucide="banknote" class="w-7 h-7"></i></div>
-                <h3 class="font-black text-slate-900 mb-1">כבר שילם (רישום מהיר)</h3>
-                <p class="text-sm text-slate-500">הלקוח העביר כסף מראש? פשוט מזינים שם, סכום ותיאור – והוא נכנס מיד למערכת כפרויקט ששולם ב-100%.</p>
-            </div>
-            <div class="bg-clean border-2 border-brand-200 rounded-2xl p-6 text-center hover:border-brand-500 hover:shadow-xl hover:-translate-y-1 transition-all duration-200 reveal">
-                <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4 mx-auto"><i data-lucide="timer" class="w-7 h-7"></i></div>
-                <h3 class="font-black text-slate-900 mb-1">עובד לפי שעה</h3>
-                <p class="text-sm text-slate-500">לא צריך לפתוח לקוח מראש. מקלידים שם חדש בשעון הנוכחות ומתחילים לעבוד — והלקוח והתיקייה נוצרים אוטומטית.</p>
-            </div>
-        </div>
-        <div class="text-center reveal">
-            <a href="flexibility.html" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-500 text-white px-8 py-4 rounded-xl font-black transition hover:scale-105 shadow-lg">
-                לכל הדרכים בפירוט <i data-lucide="arrow-left" class="w-5 h-5"></i>
-            </a>
-        </div>
+    <div class="panel" id="p-7" role="tabpanel" aria-labelledby="tab-7" tabindex="0">
+      <h2>איזה חודש היה טוב, וכמה ילך למסים.</h2>
+      <p class="sub">הכנסות והוצאות חודש אחרי חודש, ולידן הערכה של המע״מ, הביטוח הלאומי ומס ההכנסה.</p>
+      <div class="tax">
+        <div class="shot"><img loading="lazy" src="img/s-chart.jpg" width="1462" height="1140" alt="גרף מגמות חודשי: הכנסות מול הוצאות"></div>
+        <div class="shot cards"><img loading="lazy" src="img/s-vat.jpg" width="470" height="292" alt="מע״מ לתשלום: 61,693 שקל"><img loading="lazy" src="img/s-bl.jpg" width="470" height="292" alt="ביטוח לאומי ובריאות: 48,814 שקל"><img loading="lazy" src="img/s-inc.jpg" width="470" height="226" alt="מס הכנסה: 59,159 שקל"></div>
+      </div>
     </div>
-</section>
+    <p class="note">ככה נראית המערכת עצמה. הנתונים בצילומים הם לדוגמה.</p>
+  </section>
 
-<!-- ============================================================ -->
-<!-- FEATURES TEASER -->
-<section class="py-20 features-bg overflow-hidden">
-    <div class="container mx-auto px-4 max-w-5xl relative z-10">
-        <div class="text-center mb-12 reveal">
-            <span class="bg-brand-100 text-brand-700 px-4 py-1.5 rounded-full font-bold text-sm inline-block mb-4">מה תכל׳ס נותנת לך</span>
-            <h2 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter mb-3">כלי אחד שפותר <span class="text-brand-600">את כל הבלאגן</span></h2>
-            <p class="text-lg text-slate-500">כל יכולת נולדה מכאב אמיתי של עצמאי.</p>
-        </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
-            <a href="features.html#tab-2" class="flip-card group block flip-reveal" aria-label="לקוחות ופרויקטים">
-                <div class="flip-inner">
-                    <div class="flip-front">
-                        <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4"><i data-lucide="users" class="w-7 h-7"></i></div>
-                        <h3 class="font-black text-slate-900 mb-1">לקוחות ופרויקטים</h3>
-                        <p class="text-sm text-slate-500">כמה נכנס, כמה צפוי, כמה חייב — בכרטיס אחד.</p>
-                    </div>
-                    <div class="flip-back">
-                        <img src="shot-clients-list.jpg" alt="רשימת לקוחות ופרויקטים בתכל׳ס" loading="lazy">
-                        <span class="flip-label"><i data-lucide="arrow-left" class="w-4 h-4"></i> לקוחות ופרויקטים</span>
-                    </div>
-                </div>
-            </a>
-            <a href="features.html#tab-3" class="flip-card group block flip-reveal" aria-label="שעות וחשבוניות">
-                <div class="flip-inner">
-                    <div class="flip-front">
-                        <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4"><i data-lucide="clock" class="w-7 h-7"></i></div>
-                        <h3 class="font-black text-slate-900 mb-1">שעות וחשבוניות</h3>
-                        <p class="text-sm text-slate-500">שעון נוכחות → חשבונית שעות אוטומטית.</p>
-                    </div>
-                    <div class="flip-back">
-                        <img src="shot-timer.jpg" alt="שעון נוכחות צף בתכל׳ס" loading="lazy">
-                        <span class="flip-label"><i data-lucide="arrow-left" class="w-4 h-4"></i> שעות וחשבוניות</span>
-                    </div>
-                </div>
-            </a>
-            <a href="features.html#tab-6" class="flip-card group block flip-reveal" aria-label="דרישת תשלום בקליק">
-                <div class="flip-inner">
-                    <div class="flip-front">
-                        <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4"><i data-lucide="send" class="w-7 h-7"></i></div>
-                        <h3 class="font-black text-slate-900 mb-1">דרישת תשלום בקליק</h3>
-                        <p class="text-sm text-slate-500">דרישת תשלום, חשבונית, דוח או הצעת מחיר — ללקוח ישירות מהמערכת.</p>
-                    </div>
-                    <div class="flip-back">
-                        <img src="shot-quote-dialog.jpg" alt="הפקת דרישת תשלום והצעת מחיר בתכל׳ס" loading="lazy">
-                        <span class="flip-label"><i data-lucide="arrow-left" class="w-4 h-4"></i> דרישת תשלום בקליק</span>
-                    </div>
-                </div>
-            </a>
-            <a href="features.html#tab-4" class="flip-card group block flip-reveal" aria-label="ארנק ויומן">
-                <div class="flip-inner">
-                    <div class="flip-front">
-                        <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4"><i data-lucide="wallet" class="w-7 h-7"></i></div>
-                        <h3 class="font-black text-slate-900 mb-1">ארנק ויומן</h3>
-                        <p class="text-sm text-slate-500">כל הכלים הקטנים — מחוברים במקום אחד.</p>
-                    </div>
-                    <div class="flip-back">
-                        <img src="shot-invoices.jpg" alt="מסך ניהול חשבוניות וכלים בתכל׳ס" loading="lazy">
-                        <span class="flip-label"><i data-lucide="arrow-left" class="w-4 h-4"></i> ארנק ויומן</span>
-                    </div>
-                </div>
-            </a>
-            <a href="features.html#tab-0" class="flip-card group block flip-reveal" aria-label="נטו אמיתי בזמן אמת">
-                <div class="flip-inner">
-                    <div class="flip-front">
-                        <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4"><i data-lucide="trending-up" class="w-7 h-7"></i></div>
-                        <h3 class="font-black text-slate-900 mb-1">נטו אמיתי בזמן אמת</h3>
-                        <p class="text-sm text-slate-500">מס, מע״מ, ביטוח לאומי — מחושב כל יום.</p>
-                    </div>
-                    <div class="flip-back">
-                        <img src="shot-dashboard-net.jpg" alt="מסך נטו אמיתי בזמן אמת בתכל׳ס" loading="lazy">
-                        <span class="flip-label"><i data-lucide="arrow-left" class="w-4 h-4"></i> נטו אמיתי בזמן אמת</span>
-                    </div>
-                </div>
-            </a>
-            <a href="features.html#tab-1" class="flip-card group block flip-reveal" aria-label="סימולטור מס">
-                <div class="flip-inner">
-                    <div class="flip-front">
-                        <div class="feat-icon-wrap bg-brand-500 text-white shadow-md shadow-brand-500/30 mb-4"><i data-lucide="activity" class="w-7 h-7"></i></div>
-                        <h3 class="font-black text-slate-900 mb-1">סימולטור מס</h3>
-                        <p class="text-sm text-slate-500">כמה יישאר לך — לפני שחותמים על פרויקט.</p>
-                    </div>
-                    <div class="flip-back">
-                        <img src="shot-tax-simulator.jpg" alt="סימולטור מס בתכל׳ס" loading="lazy">
-                        <span class="flip-label"><i data-lucide="arrow-left" class="w-4 h-4"></i> סימולטור מס</span>
-                    </div>
-                </div>
-            </a>
-        </div>
-        <div class="text-center reveal">
-            <a href="features.html" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-500 text-white px-8 py-4 rounded-xl font-black transition hover:scale-105 shadow-lg">
-                לכל הפיצ״רים בפירוט <i data-lucide="arrow-left" class="w-5 h-5"></i>
-            </a>
-        </div>
+  <section class="collect" id="collect" aria-labelledby="collect-h">
+    <div class="collect-text wrap">
+      <h2 id="collect-h">סיימתם את העבודה.<br>הכסף עוד לא הגיע.</h2>
+      <div>
+        <p class="lead">הלקוח אמר שישלם ב-15. ה-15 עבר, ולא נעים להזכיר לו.</p>
+        <p>דוד רוזנברג, למשל, עוד חייב 8,496 ₪ מגמר החשבון. ככה מטפלים בזה בתכל׳ס:</p>
+      </div>
     </div>
-</section>
-
-<!-- ============================================================ -->
-<!-- INTEGRATIONS — מתממשק עם מה שכבר עובד אצלך                  -->
-<!-- ============================================================ -->
-<section class="py-20 bg-white">
-    <div class="container mx-auto px-4 max-w-5xl text-center">
-        <div class="reveal mb-12">
-            <span class="bg-slate-100 text-slate-600 border border-slate-200 px-4 py-1.5 rounded-full font-semibold text-sm inline-block mb-5">אינטגרציות</span>
-            <h2 class="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-3">מתממשק עם מה<br><span class="text-brand-600">שכבר עובד אצלך</span></h2>
-            <p class="text-lg text-slate-500 max-w-xl mx-auto font-light">מפיקים חשבוניות ישירות לתוכנה שאתה כבר עובד איתה — בלי כפילות, בלי הקלדה כפולה.</p>
+    <div class="story">
+      <div class="story-tabs" role="tablist" aria-label="שלבי הגבייה">
+        <button type="button" role="tab" id="st-0" aria-controls="s-0" aria-selected="true">מי חייב</button>
+        <button type="button" role="tab" id="st-1" aria-controls="s-1" aria-selected="false" tabindex="-1">התזכורת</button>
+        <button type="button" role="tab" id="st-2" aria-controls="s-2" aria-selected="false" tabindex="-1">התשלום</button>
+        <button type="button" role="tab" id="st-3" aria-controls="s-3" aria-selected="false" tabindex="-1">הקבלה</button>
+      </div>
+      <div class="steps">
+        <div class="step on" id="s-0" role="tabpanel" aria-labelledby="st-0" tabindex="0">
+          <h3>רואים מי עוד לא שילם.</h3>
+          <p>מי, כמה ועל מה. הדרישה נשארת ברשימה עד שרושמים שהכסף הגיע.</p>
+          <div class="pic"><span class="noted"><svg class="ring" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M168 13C120-1 38 1 14 24c-22 22 6 46 84 50 62 3 98-14 95-38C190 14 130 3 74 10"/></svg><span class="hand">לוחצים פה</span><img loading="lazy" src="img/s-due.jpg" width="880" height="336" alt="דרישת תשלום פתוחה של דוד רוזנברג: גמר חשבון, 8,496 שקל, וכפתור נדנד"></span></div>
+          <button type="button" class="next">איך מזכירים לו?</button>
         </div>
-        <div class="flex flex-wrap justify-center items-center gap-4 reveal">
-            <div class="bg-clean border border-slate-100 rounded-2xl px-8 py-5 shadow-sm hover:shadow-md transition flex items-center gap-3">
-                <i data-lucide="file-check" class="w-5 h-5 text-brand-600"></i><span class="font-bold text-slate-800 text-lg">ריווחית</span>
-            </div>
-            <div class="bg-clean border border-slate-100 rounded-2xl px-8 py-5 shadow-sm hover:shadow-md transition flex items-center gap-3">
-                <i data-lucide="file-check" class="w-5 h-5 text-brand-600"></i><span class="font-bold text-slate-800 text-lg">ירוקה</span>
-            </div>
-            <div class="bg-clean border border-slate-100 rounded-2xl px-8 py-5 shadow-sm hover:shadow-md transition flex items-center gap-3">
-                <i data-lucide="file-check" class="w-5 h-5 text-brand-600"></i><span class="font-bold text-slate-800 text-lg">סאמיט</span>
-            </div>
+        <div class="step" id="s-1" role="tabpanel" aria-labelledby="st-1" tabindex="0">
+          <h3>לוחצים ״נדנד״, והמייל כבר כתוב.</h3>
+          <p>קוראים, משנים אם צריך ושולחים. ואם העדפתם להתקשר, רושמים מה סיכמתם ולאיזה תאריך הוא הבטיח לשלם.</p>
+          <div class="pic"><img loading="lazy" src="img/s-nudge.jpg" width="916" height="824" alt="חלון נדנוד לדוד רוזנברג: לשלוח ללקוח מייל, או לתעד משהו שעשיתי"></div>
+          <button type="button" class="next">הוא שילם. מה עכשיו?</button>
         </div>
-        <p class="text-sm text-slate-400 mt-8 font-light">לוחצים "הפק חשבונית" בתכל׳ס — היא נוצרת ונשלחת אוטומטית. PDF מוכן ללקוח.</p>
+        <div class="step" id="s-2" role="tabpanel" aria-labelledby="st-2" tabindex="0">
+          <h3>רושמים שהכסף הגיע.</h3>
+          <p>בוחרים על מה הוא שילם, והסכום כבר מופיע. אם הוא חייב על עוד דברים, הם נשארים ברשימה.</p>
+          <div class="pic"><img loading="lazy" src="img/s-pay.jpg" width="928" height="844" alt="רישום תשלום: דוד רוזנברג, גמר חשבון 8,496 שקל מסומן"></div>
+          <button type="button" class="next">ומה עם קבלה?</button>
+        </div>
+        <div class="step" id="s-3" role="tabpanel" aria-labelledby="st-3" tabindex="0">
+          <h3>מוציאים לו קבלה.</h3>
+          <p>קבלה או חשבונית מס-קבלה, דרך החשבון שלכם בריווחית, בחשבונית ירוקה או בסאמיט. שם הלקוח, הסכום והמע״מ כבר מלאים.</p>
+          <div class="pic"><img loading="lazy" src="img/s-doc.jpg" width="784" height="986" alt="הפקת מסמך לדוד רוזנברג: 7,200 לפני מע״מ, 1,296 מע״מ, סך הכול 8,496 שקל"></div>
+          <a class="btn" href="https://tacles.vercel.app/?demo=1">נסו את הדמו, בלי הרשמה</a>
+        </div>
+      </div>
     </div>
-</section>
+    <p class="more wrap">הלקוח שילם רק חלק, או שילם מראש? גם את זה רושמים. ואפשר לשלוח לו במייל דוח מסודר: מה שילם וכמה נשאר.</p>
+  </section>
 
-<!-- ============================================================ -->
-<!-- WHY ONE PAYMENT — באנר מרכזי בולט: למה תשלום אחד ולא מנוי    -->
-<!-- ============================================================ -->
-<section class="py-20 bg-navy-950 text-white relative overflow-hidden">
-    <!-- הילות ירוקות שמדגישות את הבאנר -->
-    <div class="absolute inset-0 opacity-[0.16] pointer-events-none">
-        <div class="absolute top-0 right-1/4 w-[28rem] h-[28rem] bg-brand-400 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-0 left-1/4 w-80 h-80 bg-brand-600 rounded-full blur-3xl"></div>
+  <section class="agent wrap" id="agent" aria-labelledby="agent-h">
+    <div class="agent-head">
+      <h2 id="agent-h">כבר עובדים עם Claude?<br>הוא מתחבר לתכל׳ס.</h2>
+      <p>כותבים לו שלקוח שילם או שעבדתם שלוש שעות, והוא רושם את זה בתכל׳ס, במקום הנכון. אפשר גם לשאול אותו מי עוד לא שילם. החיבור קיים בגרסת Web, דרך Claude Code.</p>
     </div>
-    <div class="container mx-auto px-4 max-w-4xl relative z-10 text-center reveal">
-        <span class="inline-flex items-center gap-2 bg-brand-500/15 border border-brand-400/40 text-brand-300 px-4 py-1.5 rounded-full text-sm font-bold mb-6">
-            <i data-lucide="infinity" class="w-4 h-4"></i>
-            בלי מנוי חודשי שרודף אותך
-        </span>
-        <h2 class="text-3xl md:text-5xl font-black tracking-tighter mb-6 leading-tight">
-            משלמים פעם אחת.<br>
-            <span class="text-brand-400">התוכנה שלך — לתמיד.</span>
-        </h2>
-        <p class="text-slate-200 text-lg md:text-2xl leading-relaxed max-w-3xl mx-auto mb-5 font-light">
-            "למה לא פשוט מנוי חודשי קטן?" — כי תוכנה בעסק היא לא ניסוי של חודש,
-            <strong class="text-white font-bold">היא השקעה שצריך להיכנס אליה לעומק</strong> כדי לקבל ממנה את כל הערך.
-        </p>
-        <p class="text-slate-300 text-base md:text-xl leading-relaxed max-w-3xl mx-auto mb-10 font-light">
-            מנוי זול גורם לאנשים רק להציץ, לא להטמיע — ואז הם לא נהנים מהיכולות האמיתיות ונוטשים.
-            תכל׳ס נבנתה להיות <strong class="text-brand-300 font-semibold">הבית הקבוע של העסק שלך לשנים</strong> —
-            משלם פעם אחת, נכנס עד הסוף, ונהנה מהכל. בלי הפתעות.
-        </p>
-        <div class="flex flex-wrap justify-center gap-3">
-            <span class="inline-flex items-center gap-2 bg-white/5 text-brand-300 px-5 py-2.5 rounded-xl font-bold text-sm border border-brand-500/30"><i data-lucide="check-circle-2" class="w-4 h-4"></i> תשלום אחד — שלך לכל החיים</span>
-            <span class="inline-flex items-center gap-2 bg-white/5 text-brand-300 px-5 py-2.5 rounded-xl font-bold text-sm border border-brand-500/30"><i data-lucide="refresh-cw" class="w-4 h-4"></i> עדכונים חינם לנצח</span>
-            <span class="inline-flex items-center gap-2 bg-white/5 text-brand-300 px-5 py-2.5 rounded-xl font-bold text-sm border border-brand-500/30"><i data-lucide="x-circle" class="w-4 h-4"></i> בלי חיוב חודשי</span>
+    <div class="agent-body">
+      <div class="chat">
+        <p class="me"><span class="sr">אתם: </span>ישראל גולדשטיין שילם 5,000 בהעברה. תרשום.</p>
+        <div class="it"><span class="sr">Claude: </span>
+          <p>עדיין לא נרשם כלום. זה מה שיירשם:</p>
+          <dl><div><dt>לקוח</dt><dd>ישראל גולדשטיין</dd></div><div><dt>סכום</dt><dd>5,000 ₪, העברה בנקאית</dd></div><div><dt>פרויקט</dt><dd>קמפיין פתיחת חנות</dd></div><div><dt>שלב</dt><dd>עיצוב ומודעות (17,700&nbsp;₪)</dd></div></dl>
+          <p>התשלום חלקי: אחרי הרישום יישארו עוד 12,700 ₪. לרשום?</p>
         </div>
+        <p class="me"><span class="sr">אתם: </span>כן, תרשום</p>
+        <p class="it"><span class="sr">Claude: </span>רשמתי תשלום של 5,000 ₪ מישראל גולדשטיין.</p>
+      </div>
+      <figure>
+        <figcaption>וככה זה נראה בתכל׳ס:</figcaption>
+        <img loading="lazy" src="img/s-agent-2.jpg" width="944" height="98" alt="שלב עיצוב ומודעות: שולם 5,000 שקל"><img loading="lazy" src="img/s-agent-1.jpg" width="650" height="228" alt="הפרויקט אחרי הרישום: התקבלו 22,700, נשארו 30,400, מתוכם 12,700 לתשלום עכשיו">
+        <p>עוד דברים שאפשר לכתוב לו:</p>
+        <ul class="asks"><li>תרשום 3 שעות עבודה לאברהם וייס</li><li>מי עוד לא שילם לי?</li><li>תוסיף לי משימה למחר: להתקשר לרהיטי לנדאו</li></ul>
+      </figure>
     </div>
-</section>
-
-<!-- ============================================================ -->
-<!-- MID-SCROLL CTA — סיבוב חי על התוכנה (זום) + דמו · רקע בהיר   -->
-<!-- ============================================================ -->
-<section class="py-20 bg-clean-tint relative overflow-hidden">
-    <div class="container mx-auto px-4 max-w-4xl text-center relative z-10 reveal">
-        <span class="inline-flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 px-4 py-1.5 rounded-full text-sm font-bold mb-5">
-            <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-            </span>
-            שידור חי · חינם
-        </span>
-        <h2 class="text-3xl md:text-5xl font-black tracking-tighter mb-4 text-slate-900">
-            רוצה <span class="text-brand-600">סיבוב חי</span> על התוכנה?
-        </h2>
-        <p class="text-slate-600 text-lg md:text-xl max-w-2xl mx-auto mb-10 font-light">
-            הצטרף למפגש זום חי — אני עובר איתך על המערכת בפועל,
-            מסביר כל כפתור וכל פונקציה, <strong class="text-slate-900 font-semibold">ואתה שואל בדיוק מה שמעניין אותך.</strong>
-            בלי התחייבות, בלי כרטיס אשראי.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <a href="demo.html"
-               class="group bg-brand-500 hover:bg-brand-600 text-slate-900 px-8 py-4 rounded-xl text-lg font-black transition-all duration-200 flex items-center gap-3 shadow-lg glow-green hover:-translate-y-0.5 cta-pulse">
-                <i data-lucide="video" class="w-6 h-6"></i>
-                הרשמה למפגש זום חי
-            </a>
-            <a href="https://tacles.vercel.app/?demo=1" target="_blank" rel="noopener"
-               class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 px-7 py-4 rounded-xl text-base font-bold transition-all duration-200 flex items-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5">
-                <i data-lucide="play-circle" class="w-5 h-5"></i>
-                או נסה דמו עכשיו לבד
-            </a>
-        </div>
-        <p class="text-slate-500 text-sm mt-6">העדפת לבד? הדמו פתוח עם נתוני דוגמה מלאים.</p>
+    <div class="why">
+      <h3>אז למה לא להסתפק ב-Claude?</h3>
+      <p>כי Claude יודע לכתוב ולחשב, אבל הנתונים צריכים להישמר במקום מסודר. בתכל׳ס כל תשלום נרשם אצל הלקוח הנכון, היתרה מתעדכנת, ומחר בבוקר אתם רואים מי חייב לכם בלי לשאול אף אחד. <b>Claude חוסך לכם את ההקלדה. תכל׳ס שומרת על הסדר.</b></p>
     </div>
-</section>
+    <p class="agent-note">זו שיחה אמיתית, על נתונים לדוגמה. את התשובות קיצרנו. בדמו אי אפשר לנסות את החיבור. <a href="#faq-agent">איך מתחברים?</a></p>
+  </section>
 
-<!-- ============================================================ -->
-<!-- SECTION 10 — CHOOSE YOUR WAY (בחירה סימטרית Desktop / Web)   -->
-<!-- ============================================================ -->
-<section id="choose" class="py-20 brand-gradient text-white">
-    <div class="container mx-auto px-4 max-w-5xl">
-        <div class="text-center mb-12 reveal">
-            <span class="bg-white/10 border border-white/20 text-brand-300 px-4 py-1.5 rounded-full font-bold text-sm inline-block mb-4">אותה מערכת — אתה בוחר איפה</span>
-            <h2 class="text-3xl md:text-4xl font-black tracking-tighter mb-3">שתי דרכים. עסק אחד מסודר.</h2>
-            <p class="text-slate-100 text-lg max-w-2xl mx-auto">אותה תוכנה חכמה, אותו חישוב נטו, אותם פיצ'רים — ההבדל הוא רק איפה הנתונים יושבים ואיך אתה ניגש אליהם.</p>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-6 reveal">
-            <!-- Desktop -->
-            <div class="glass rounded-3xl p-7 md:p-8 flex flex-col">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="bg-white/10 border border-white/15 w-12 h-12 rounded-xl flex items-center justify-center text-brand-300"><i data-lucide="monitor" class="w-6 h-6"></i></div>
-                    <div><h3 class="font-black text-xl">תכל׳ס Desktop</h3><p class="text-brand-300 text-sm font-semibold">מותקן על המחשב</p></div>
-                </div>
-                <p class="text-slate-100 text-base leading-relaxed mb-5">שלך לנצח, בתשלום אחד. הנתונים יושבים אצלך על המחשב — פרטיות מלאה, בלי שאף אחד אחר נוגע בהם. עובד מצוין גם בלי חיבור לאינטרנט, ובלי מנוי חודשי שרודף אותך.</p>
-                <ul class="space-y-2.5 text-sm text-white mb-5">
-                    <li class="flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4 text-brand-300 shrink-0"></i> פרטיות מלאה — הנתונים אצלך</li>
-                    <li class="flex items-center gap-2"><i data-lucide="wifi-off" class="w-4 h-4 text-brand-300 shrink-0"></i> עובד גם ללא אינטרנט</li>
-                    <li class="flex items-center gap-2"><i data-lucide="infinity" class="w-4 h-4 text-brand-300 shrink-0"></i> 3 תשלומים של 310 ₪ <span class="text-slate-400 line-through">(במקום 1,250)</span> — חד-פעמי לנצח, בלי מנוי</li>
-                </ul>
-                <p class="text-sm text-slate-200 bg-white/10 border border-white/15 rounded-lg px-3 py-2.5 mt-auto"><strong class="text-white">מתאים לך אם:</strong> אתה עובד בעיקר ממחשב אחד, ורוצה שליטה מלאה ושקט נפשי לאורך שנים. בעשר שנים חסכת 6,000–18,000₪ לעומת מנוי חודשי זר.</p>
-            </div>
-
-            <!-- Web -->
-            <div class="glass rounded-3xl p-7 md:p-8 flex flex-col">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="bg-white/10 border border-white/15 w-12 h-12 rounded-xl flex items-center justify-center text-brand-300"><i data-lucide="globe" class="w-6 h-6"></i></div>
-                    <div><h3 class="font-black text-xl">תכל׳ס Web</h3><p class="text-brand-300 text-sm font-semibold">נגיש מכל מקום</p></div>
-                </div>
-                <p class="text-slate-100 text-base leading-relaxed mb-5">כל העסק שלך זמין מהדפדפן — במשרד, בבית, מהנייד, מכל מחשב. הגיבוי בענן אוטומטי, אז גם אם המחשב נשבר — הנתונים בטוחים. כל עדכון חדש מגיע אליך מאליו, בלי להתקין כלום.</p>
-                <ul class="space-y-2.5 text-sm text-white mb-5">
-                    <li class="flex items-center gap-2"><i data-lucide="monitor-smartphone" class="w-4 h-4 text-brand-300 shrink-0"></i> גישה מכל מקום ומכשיר</li>
-                    <li class="flex items-center gap-2"><i data-lucide="cloud" class="w-4 h-4 text-brand-300 shrink-0"></i> גיבוי ענן אוטומטי</li>
-                    <li class="flex items-center gap-2"><i data-lucide="refresh-cw" class="w-4 h-4 text-brand-300 shrink-0"></i> עדכונים אוטומטיים — תמיד מעודכן</li>
-                </ul>
-                <p class="text-sm text-slate-200 bg-white/10 border border-white/15 rounded-lg px-3 py-2.5 mt-auto"><strong class="text-white">מתאים לך אם:</strong> אתה זז בין מקומות ומכשירים, ורוצה שהכל יהיה מסונכרן וגיבוי ידאג לעצמו. התוכנה לכל החיים; מהשנה השנייה רק 170 ₪/שנה דמי אחסון בענן.</p>
-            </div>
-        </div>
-
-        <p class="text-center text-slate-100 text-base font-medium mt-8 reveal">שתיהן אותה מערכת חכמה — אין "גרסה מקוצצת", רק בחירה איפה נוח לך לעבוד.</p>
+  <section class="videos wrap" id="videos" aria-labelledby="videos-h">
+    <h2 id="videos-h">בואו לראות איך זה עובד.</h2>
+    <div class="player">
+      <video controls preload="none" playsinline poster="img/v-tadmit.jpg" src="video/tadmit.mp4" aria-label="תכל׳ס בדקה"></video>
+      <ul>
+        <li><a class="watch" href="video/tadmit.mp4" data-v="0" aria-current="true"><img loading="lazy" src="img/v-tadmit.jpg" width="1280" height="720" alt=""><span><b>תכל׳ס בדקה</b> מה המערכת עושה, בקצרה</span><time>1:01</time></a></li>
+        <li><a class="watch" href="video/siyur.mp4" data-v="1"><img loading="lazy" src="img/v-siyur.jpg" width="1280" height="720" alt=""><span><b>שבוע בעסק</b> מהפנייה הראשונה ועד הקבלה</span><time>3:52</time></a></li>
+        <li><a class="watch" href="video/shaot.mp4" data-v="2"><img loading="lazy" src="img/v-shaot.jpg" width="1280" height="720" alt=""><span><b>שעות עבודה</b> מהשעון ועד דרישת התשלום</span><time>1:57</time></a></li>
+        <li><a class="watch" href="video/nidnud.mp4" data-v="3"><img loading="lazy" src="img/v-nidnud.jpg" width="1280" height="720" alt=""><span><b>תזכורת ללקוח</b> כשעבר הזמן ועוד לא שילמו</span><time>0:31</time></a></li>
+      </ul>
     </div>
-</section>
+  </section>
 
-<!-- ============================================================ -->
-<!-- SECTION 12 — COMPARISON TABLE                                -->
-<!-- ============================================================ -->
-<section class="py-24 bg-slate-50 border-b border-slate-200">
-    <div class="container mx-auto px-4 max-w-5xl">
-        <div class="text-center mb-12 reveal">
-            <h2 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter mb-3">
-                אקסל, מנוי זר, רואה חשבון —<br>
-                <span class="text-brand-600">מה חסר בכל אחד?</span>
-            </h2>
-            <p class="text-xl text-slate-600">השוואה ישירה.</p>
-        </div>
-        <div class="overflow-x-auto rounded-2xl shadow-xl border border-slate-200 reveal">
-            <table class="w-full text-right bg-white min-w-[680px]">
-                <thead>
-                    <tr class="bg-slate-900 text-white">
-                        <th class="px-4 py-4 text-right font-bold text-sm">תכונה</th>
-                        <th class="px-4 py-4 text-center font-bold text-sm">אקסל</th>
-                        <th class="px-4 py-4 text-center font-bold text-sm">מנוי חודשי זר</th>
-                        <th class="px-4 py-4 text-center font-bold text-sm">רו"ח בלבד</th>
-                        <th class="px-4 py-4 text-center font-black text-sm bg-brand-600">תכל׳ס</th>
-                    </tr>
-                </thead>
-                <tbody class="text-slate-700 text-sm">
-                    <tr class="border-b border-slate-100"><td class="px-4 py-3 font-bold">כל העסק במקום אחד — לקוחות, פרויקטים, שעות, חשבוניות</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-yellow-500">כלים נפרדים</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓</td></tr>
-                    <tr class="border-b border-slate-100 bg-slate-50"><td class="px-4 py-3 font-bold">רואה מי חייב לך + דרישת תשלום בקליק</td><td class="px-4 py-3 text-center text-yellow-500">ידני</td><td class="px-4 py-3 text-center text-yellow-500">חלקי</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓</td></tr>
-                    <tr class="border-b border-slate-100"><td class="px-4 py-3 font-bold">חישוב נטו אמיתי בזמן אמת</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-yellow-500">חלקי</td><td class="px-4 py-3 text-center text-yellow-500">סוף שנה</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓</td></tr>
-                    <tr class="border-b border-slate-100 bg-slate-50"><td class="px-4 py-3 font-bold">מודל הוגן — בלי מנוי שובר-כיס</td><td class="px-4 py-3 text-center text-green-600 font-bold">✓</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓<span class="block text-[10px] font-semibold text-brand-600 leading-tight mt-0.5">תוכנה לכל החיים בשתי הגרסאות</span></td></tr>
-                    <tr class="border-b border-slate-100"><td class="px-4 py-3 font-bold">סימולטור מס "מה אם"</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓</td></tr>
-                    <tr class="border-b border-slate-100 bg-slate-50"><td class="px-4 py-3 font-bold">בדיקת מענק עבודה</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-yellow-500">בתשלום</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓</td></tr>
-                    <tr class="border-b border-slate-100"><td class="px-4 py-3 font-bold">הנתונים שלך — לא נסחרים, מיוצאים בקליק</td><td class="px-4 py-3 text-center text-green-600 font-bold">✓</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓</td></tr>
-                    <tr class="border-b border-slate-100 bg-slate-50"><td class="px-4 py-3 font-bold">עובד ללא אינטרנט</td><td class="px-4 py-3 text-center text-green-600 font-bold">✓</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-green-600 font-bold">✓</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓<span class="block text-[10px] font-semibold text-brand-600 leading-tight mt-0.5">בגרסת Desktop</span></td></tr>
-                    <tr class="border-b border-slate-100"><td class="px-4 py-3 font-bold">מעקב שעות + חשבוניות שעות</td><td class="px-4 py-3 text-center text-yellow-500">ידני</td><td class="px-4 py-3 text-center text-yellow-500">חלק</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓</td></tr>
-                    <tr class="border-b border-slate-100 bg-slate-50"><td class="px-4 py-3 font-bold">ארנק לקוחות אוטומטי</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓</td></tr>
-                    <tr><td class="px-4 py-3 font-bold">הפקת חשבוניות מס מובנית</td><td class="px-4 py-3 text-center text-red-500 font-bold">✗</td><td class="px-4 py-3 text-center text-yellow-500">נפרד</td><td class="px-4 py-3 text-center text-yellow-500">בתשלום</td><td class="px-4 py-3 text-center bg-brand-50 text-brand-700 font-black">✓</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <p class="text-sm text-slate-500 mt-4 max-w-3xl mx-auto text-center reveal">
-            * "פרטיות מלאה" ו"עובד אופליין" — בגרסת <strong class="text-slate-700">Desktop</strong>. בגרסת <strong class="text-slate-700">Web</strong> מקבלים במקומן גישה מכל מקום וגיבוי ענן אוטומטי. כך או כך — אותה מערכת שמבינה עוסק פטור, בלי מנוי זר שמתנקז כל חודש.
-        </p>
-
-        <!-- טבלה 2 — Desktop מול Web (כלי החלטה, לא השוואת ניצחון) -->
-        <div class="mt-16 reveal">
-            <div class="text-center mb-8">
-                <span class="bg-brand-100 text-brand-700 px-4 py-1.5 rounded-full font-bold text-sm inline-block mb-3">בחרת תכל׳ס? נשאר רק לבחור איפה</span>
-                <h3 class="text-2xl md:text-3xl font-black text-slate-900 tracking-tighter">Desktop מול Web — מה מתאים לך?</h3>
-            </div>
-            <div class="overflow-x-auto rounded-2xl shadow-lg border border-slate-200">
-                <table class="w-full text-right bg-white min-w-[560px]">
-                    <thead>
-                        <tr class="bg-slate-100 text-slate-900">
-                            <th class="px-4 py-4 text-right font-bold text-sm"></th>
-                            <th class="px-4 py-4 text-center font-black text-sm"><span class="inline-flex items-center gap-1.5"><i data-lucide="monitor" class="w-4 h-4 text-brand-600"></i> Desktop</span></th>
-                            <th class="px-4 py-4 text-center font-black text-sm"><span class="inline-flex items-center gap-1.5"><i data-lucide="globe" class="w-4 h-4 text-brand-600"></i> Web</span></th>
-                        </tr>
-                    </thead>
-                    <tbody class="text-slate-700 text-sm">
-                        <tr class="border-b border-slate-100"><td class="px-4 py-3 font-bold">מודל תשלום</td><td class="px-4 py-3 text-center">3 תשלומים של 310₪ <span class="text-slate-400 line-through">(1,250₪)</span><span class="block text-[10px] text-slate-400 mt-0.5">לכל החיים · בלי מנוי</span></td><td class="px-4 py-3 text-center">4 תשלומים של 282.5₪ <span class="text-slate-400 line-through">(1,450₪)</span><span class="block text-[10px] text-slate-400 mt-0.5">לכל החיים · + 170₪/שנה אחסון מהשנה ה-2</span></td></tr>
-                        <tr class="border-b border-slate-100 bg-slate-50"><td class="px-4 py-3 font-bold">איפה הנתונים</td><td class="px-4 py-3 text-center">על המחשב שלך</td><td class="px-4 py-3 text-center">ענן מאובטח · ייצוא בקליק</td></tr>
-                        <tr class="border-b border-slate-100"><td class="px-4 py-3 font-bold">גישה מכמה מכשירים</td><td class="px-4 py-3 text-center">קובץ ב-Drive (לא בו-זמנית)</td><td class="px-4 py-3 text-center text-brand-700 font-bold">מכל דפדפן, בכל מקום</td></tr>
-                        <tr class="border-b border-slate-100 bg-slate-50"><td class="px-4 py-3 font-bold">עובד בלי אינטרנט</td><td class="px-4 py-3 text-center text-brand-700 font-bold">כן</td><td class="px-4 py-3 text-center text-slate-400">דורש חיבור</td></tr>
-                        <tr class="border-b border-slate-100"><td class="px-4 py-3 font-bold">גיבוי</td><td class="px-4 py-3 text-center">לתיקייה שלך (Drive/Dropbox)</td><td class="px-4 py-3 text-center text-brand-700 font-bold">אוטומטי בענן</td></tr>
-                        <tr class="border-b border-slate-100 bg-slate-50"><td class="px-4 py-3 font-bold">עדכונים</td><td class="px-4 py-3 text-center">כלול</td><td class="px-4 py-3 text-center">אוטומטי, כלול</td></tr>
-                        <tr class="bg-brand-50/60"><td class="px-4 py-3 font-black text-slate-900">למי מתאים</td><td class="px-4 py-3 text-center font-semibold text-slate-700">עבודה ממחשב קבוע, פרטיות מלאה</td><td class="px-4 py-3 text-center font-semibold text-slate-700">עבודה מכמה מקומות ומכשירים</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <p class="text-center text-slate-500 text-sm mt-5">לא בטוח? <a href="https://tacles.vercel.app/?demo=1" target="_blank" rel="noopener" class="text-brand-700 hover:text-brand-600 font-bold">נסה את הדמו — הדגמה מלאה של כל המערכת →</a></p>
-        </div>
+  <section class="fit wrap" id="fit" aria-labelledby="fit-h">
+    <h2 id="fit-h">זה מתאים גם לעסק שלי?</h2>
+    <div class="fits">
+      <article><h3>״יש לי כבר תוכנת חשבוניות.״</h3><p>מצוין, אל תחליפו אותה. היא מוציאה את הקבלה אחרי שהכסף הגיע. תכל׳ס מטפלת במה שקורה לפני: מי עוד לא שילם, על מה, ומתי דיברתם איתו. לריווחית, לחשבונית ירוקה ולסאמיט היא גם מתחברת.</p></article>
+      <article><h3>״אני עוסק פטור. מה לי ולמע״מ?״</h3><p>מגדירים פעם אחת שאתם עוסק פטור, והמערכת מתאימה את עצמה. אתם רואים כמה עוד נשאר לכם עד התקרה, והפס נצבע באדום כשמתקרבים אליה.</p></article>
+      <article><h3>״אצלי משלמים כל חודש.״</h3><p>שומרים פעם אחת את דרישת התשלום של כל לקוח קבוע, עם הסכום והפירוט. בחודש הבא הכול כבר מלא, ורק צריך להפיק.</p></article>
+      <article><h3>״אין לי כוח להתחיל עכשיו.״</h3><p>לא חייבים להכניס את כל העבר. מתחילים רק ממי שחייב לכם היום, ואת השאר מוסיפים כשיש זמן. יש לכם רשימות באקסל? אפשר לייבא אותן.</p></article>
     </div>
-</section>
+  </section>
 
-<!-- ============================================================ -->
-<!-- CTA STRIP #2 — אחרי ההשוואה                                -->
-<!-- ============================================================ -->
-<section class="py-12 bg-brand-400">
-    <div class="container mx-auto px-4 max-w-3xl text-center reveal">
-        <p class="text-navy-950 font-extrabold text-xl md:text-2xl mb-4">
-            ראית את ההשוואה. עכשיו תנסה בעצמך.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="https://tacles.vercel.app/?demo=1" target="_blank" rel="noopener"
-               class="bg-slate-900 hover:bg-slate-800 text-white px-8 py-4 rounded-xl font-black transition flex items-center justify-center gap-2 text-lg">
-                <i data-lucide="play-circle" class="w-5 h-5"></i> דמו חינמי — עכשיו
-            </a>
-            <a href="pricing.html"
-                class="bg-white hover:bg-slate-50 text-slate-900 px-8 py-4 rounded-xl font-black transition flex items-center justify-center gap-2 text-lg shadow-lg">
-                <i data-lucide="shopping-cart" class="w-5 h-5"></i> למחירון ובחירת גרסה
-            </a>
-        </div>
+  <section class="said wrap" id="said" aria-labelledby="said-h">
+    <h2 id="said-h">זה מה שכותבים לי.</h2>
+    <p class="sub">צילומים של מיילים שקיבלתי. את רוב השמות מחקתי.</p>
+    <div class="wall" tabindex="0" role="group" aria-label="מיילים מלקוחות">
+      <figure class="mail wide-mail"><blockquote><mark>הכל מסודר לי מול העיניים, בלי עשרות קבצים מפוזרים או דפים מקומטים בכיס</mark></blockquote><p class="from"><b>יהודה כץ</b> U.D Energy</p>
+        <a href="img/m-yehuda.png" target="_blank" rel="noopener"><img loading="lazy" src="img/m-yehuda.png" width="1177" height="246" alt="צילום המייל: תמיד חיפשתי כלי שיעשה לי סדר בעסק מבלי שזה ידרוש ממני ידע והבנה עמוקה במחשבים, או לעבור קורס אקסל. מאז שהתחלתי להשתמש בתכל׳ס, הרגשתי שינוי ענק!! הממשק ממש נוח וקל לתפעול. פשוט חובה לכל בעל עסק."><span class="zoom">לחצו להגדלה</span></a></figure>
+      <figure class="mail "><blockquote><mark>אני רואה איפה אני עומדת</mark></blockquote>
+        <a href="img/m-chodesh.png" target="_blank" rel="noopener"><img loading="lazy" src="img/m-chodesh.png" width="690" height="290" alt="צילום המייל: עכשיו סוף חודש הכנסתי עוד כמה הוצאות הכנסות וזה פשוט כלי מדהים! אני רואה איפה אני עומדת, כמה צפוי להכנס בתשלומים בחודשים הבאים, כמה לרדת, עושה סדר לא נורמלי בעסק"><span class="zoom">לחצו להגדלה</span></a></figure>
+      <figure class="mail "><blockquote><mark>עוד לא ראיתי תוכנה שמקיפה את הכל ביחד</mark></blockquote>
+        <a href="img/m-hakol.png" target="_blank" rel="noopener"><img loading="lazy" src="img/m-hakol.png" width="709" height="576" alt="צילום המייל: תודה על התוכנה!! פשוט יוצרת סדר בעסק, מגיעה לכל הפינות שקשורות לעסק, מכילה את כל האופציות שעסק צריך, פרויקטים לפי שעות, גלובלי, מיסוי. כל תוכנה יש בה חלק וכאן הכל מסתנכרן בלחיצת כפתור. ממליצה מאוד לכל מי שמחפשת לקחת מנהלת חשבונות לכל פעולה בעסק ורוצה לחסוך את זה!!"><span class="zoom">לחצו להגדלה</span></a></figure>
+      <figure class="mail "><blockquote><mark>בעלי כבר חבר שלה ממש</mark></blockquote>
+        <a href="img/m-baali.png" target="_blank" rel="noopener"><img loading="lazy" src="img/m-baali.png" width="724" height="284" alt="צילום המייל: התכניה מהממת של החיים. אני מתיידדת יותר לאט, אבל ככל שאנחנו נהיות יותר חברות היא פשוט מדהימה! תקשיבי זה עושה פשוט סדר, הכלללל במקום אחד! ובקטע הכספי בכלל, אור בעיניים. גם כשאין אינטרנט אפשר לנהל. בקיצור, חלומי."><span class="zoom">לחצו להגדלה</span></a></figure>
+      <figure class="mail "><blockquote><mark>לדעתי תעלו את המחיר!</mark></blockquote>
+        <a href="img/m-mechir.png" target="_blank" rel="noopener"><img loading="lazy" src="img/m-mechir.png" width="607" height="232" alt="צילום המייל: אלופים!!! אמאלה איזה מערכת מדהימה! המערכת נראית מטורפת!! נראה שהשקעתם בזה מאד מאד מאד!"><span class="zoom">לחצו להגדלה</span></a></figure>
+      <figure class="mail "><blockquote><mark>נהנית לגלות כל פעם אפשרויות נוספות</mark></blockquote>
+        <a href="img/m-gaon.png" target="_blank" rel="noopener"><img loading="lazy" src="img/m-gaon.png" width="564" height="248" alt="צילום המייל: השתמשתי הרבה, נהנית מאוד מאוד. לא קראתי את כל ההוראות ואני לומדת תוך כדי. זו פשוט תוכנה גאונית שמשנה את כל ההתעסקות."><span class="zoom">לחצו להגדלה</span></a></figure>
     </div>
-</section>
+  </section>
 
-<!-- ============================================================ -->
-<!-- SECTION 13 — FAQ (מלא — 17 שאלות, 4 קטגוריות)              -->
-<!-- ============================================================ -->
-<section id="faq" class="py-24 bg-gradient-to-br from-brand-50 to-brand-100">
-    <div class="container mx-auto px-4 max-w-4xl">
-        <div class="text-center mb-12 reveal">
-            <h2 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter mb-3">שאלות שכנראה יש לך</h2>
-            <p class="text-lg text-slate-600">תשובות ישירות</p>
-        </div>
-
-        <!-- קטגוריה 1 -->
-        <h3 class="text-xl font-black text-navy-900 mb-4 flex items-center gap-2 mt-8 reveal">
-            <i data-lucide="info" class="text-brand-600 w-5 h-5"></i> כללי והתאמה
-        </h3>
-        <div class="space-y-3 mb-10 reveal">
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">לאיזה סוג עסק המערכת מתאימה?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">המערכת מתאימה לעצמאיים ונותני שירותים — עוסק פטור או מורשה. במיוחד מומלצת לאדריכלים, מהנדסים, יועצים, מטפלים, מאמנים, אנשי מקצוע פרילנסרים וכל מי שעובד מול לקוחות באופן ישיר.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">האם צריך ידע במחשבים כדי להשתמש?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">לא. המערכת מעוצבת לאנשים שמכירים את הדרישות העסקיות — לא תיכותי. אם אתה יודע לפתוח אקסל, אתה יודע להשתמש בתכל׳ס. יש מדריך משתמש מובנה והצ'אט העוזר עונה על שאלות בעברית פשוטה.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">האם תכל׳ס מחליפה את רואה החשבון?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">לא — היא הופכת אותו לזול יותר. רואה החשבון גובה לפי שעה. כשאתה מגיע אליו עם נתונים מסודרים במקום קופסת קבלות — הפגישה קצרה יותר, החשבון קטן יותר. תכל׳ס נותנת לך שליטה יומיומית; רואה החשבון מגיש דוחות ועושה אופטימיזציית מס. כל אחד במה שהוא טוב בו.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">האם זה מתאים גם לאדריכלים ומהנדסים?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">בהחלט. למעשה המערכת פותחה במקור מתוך הצרכים של אדריכל. יש בה תמיכה מובנית ב"פרויקטים תאומים" (קוביה משולבת חוזה + תוספות), מעקב שלבי תכנון, ולוחות תשלומים גמישים שמתאימים בדיוק לעולם התכנון.</div></div>
-        </div>
-
-        <!-- קטגוריה 2 -->
-        <h3 class="text-xl font-black text-navy-900 mb-4 flex items-center gap-2 mt-8 reveal">
-            <i data-lucide="settings" class="text-brand-600 w-5 h-5"></i> טכני, התקנה ופלטפורמה
-        </h3>
-        <div class="space-y-3 mb-10 reveal">
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">האם זו תוכנה בענן או מקומית?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">שתי הגרסאות שוות לחלוטין ביכולות — ההבדל הוא רק איפה הנתונים יושבים. <strong>Desktop</strong>: מתקינים על המחשב, הנתונים אצלך, עובד גם ללא אינטרנט. <strong>Web</strong>: עובדים מהדפדפן בכל מקום, עם גיבוי ענן אוטומטי ועדכונים אוטומטיים. אתה בוחר מה מתאים לך — אותו מנוע חכם בשתיהן. <strong>טיפ:</strong> הדמו מדגים את המערכת המלאה — מתאים להתרשם משתי הגרסאות.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">איך עובד הגיבוי?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">אתה בוחר תיקייה — יכולה להיות Google Drive, Dropbox, OneDrive, או כונן חיצוני. המערכת שומרת אוטומטית גיבוי בכל פתיחה ובמרווחי זמן שאתה מגדיר. אפשר לייצא גם קובץ גיבוי מלא (JSON) בלחיצה.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">איך עוברים ממערכת קיימת לתכל׳ס?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">המערכת תומכת בייבוא רשימת לקוחות ופרויקטים מ-Excel/CSV. אפשר גם להוסיף ידנית — רוב המשתמשים מסיימים את ההזנה הראשונית בתוך שעה-שעתיים.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">האם אפשר לעבוד מכמה מחשבים?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">הרישיון הוא למחשב אחד. אם אתה צריך לעבוד מכמה מקומות — אפשר לשמור את קובץ הנתונים בתיקיית ענן (Drive/Dropbox) ולפתוח אותו ממחשבים שונים. רק לא בו-זמנית. לחילופין — גרסת Web מתאימה בדיוק לזה.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">מה ההבדל בין Desktop ל-Web? איך בוחרים?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed"><strong class="text-brand-700">Desktop (3 תשלומים של 310 ₪, במקום 1,250 ₪)</strong> — מתקינים על המחשב, עובד גם בלי אינטרנט, הנתונים אצלך מקומית. רישיון לכל החיים, בלי חיוב חודשי — רק 3 תשלומים ונגמר.<br><br><strong class="text-brand-700">Web (4 תשלומים של 282.5 ₪, סה״כ 1,130 ₪, במקום 1,450 ₪)</strong> — עובדים מהדפדפן בכל מקום ומכשיר, עם גיבוי ענן אוטומטי ועדכונים אוטומטיים. התוכנה לכל החיים (לא מנוי); מהשנה השנייה משלמים 170 ₪/שנה דמי אחסון בענן בלבד.<br><br>אותם פיצ'רים בדיוק בשתיהן — ההבדל הוא רק איפה הנתונים יושבים ואיך ניגשים אליהם.<br><br><strong>טיפ:</strong> לא יודע מה לבחור? תנסה קודם את הדמו — הוא הדגמה מלאה של המערכת. אם מרגיש נוח, תחליט.</div></div>
-        </div>
-
-        <!-- קטגוריה 3 -->
-        <h3 class="text-xl font-black text-navy-900 mb-4 flex items-center gap-2 mt-8 reveal">
-            <i data-lucide="calculator" class="text-brand-600 w-5 h-5"></i> מיסוי ופיננסים
-        </h3>
-        <div class="space-y-3 mb-10 reveal">
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">איך המערכת מחשבת את ה"נטו האמיתי"?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">המערכת לוקחת את ההכנסות, מורידה את ההוצאות המוכרות, מחשבת מע"מ (אם רלוונטי), מס הכנסה לפי מדרגות, ביטוח לאומי ופנסיה — ומציגה לך את הסכום שנשאר בכיס בפועל. כל זה בזמן אמת, על כל פעולה.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">האם המערכת בודקת זכאות למענק עבודה?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">כן. סימולטור המס בודק אוטומטית את הזכאות שלך למענק עבודה (מס הכנסה שלילי) לפי הנתונים העדכניים של רשות המסים. אם אתה זכאי — המערכת תציין את הסכום המשוער. ההגשה עצמה היא אחריות שלך מול רשות המסים.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">מה זה סימולציית "מה אם"?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">לפני שמקבלים החלטה גדולה — קבלת פרויקט חדש, מעבר מעוסק פטור למורשה, הגדלת היקף — המערכת מאפשרת לבדוק בלי לשנות נתונים אמיתיים. אתה רואה איך זה ישפיע על המס, על המענק, ועל הנטו בסוף השנה.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">האם המערכת תומכת בעוסק פטור ובמורשה?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">כן, בשניהם. בעוסק פטור המערכת עוקבת אחר התקרה ומתריעה כשמתקרבים אליה. בעוסק מורשה היא מטפלת אוטומטית במע"מ של עסקאות והוצאות.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">איך עובדות חשבוניות שעות?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">אתה מפעיל את שעון הנוכחות בכל פעם שאתה עובד על משימה ללקוח. בסוף החודש, המערכת אוספת את כל השעות שצברת לאותו לקוח, מחשבת את הסכום לפי התעריף שהגדרת, ומפיקה חשבונית שעות מסודרת — מוכנה לשליחה.</div></div>
-        </div>
-
-        <!-- קטגוריה 4 -->
-        <h3 class="text-xl font-black text-navy-900 mb-4 flex items-center gap-2 mt-8 reveal">
-            <i data-lucide="shield" class="text-brand-600 w-5 h-5"></i> אבטחה, רכישה ותמיכה
-        </h3>
-        <div class="space-y-3 mb-6 reveal">
-            <div class="bg-brand-50 rounded-lg border-2 border-brand-300 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-black flex justify-between items-center focus:outline-none hover:bg-brand-100 transition text-sm text-brand-800" onclick="this.nextElementSibling.classList.toggle('hidden')"><span class="flex items-center gap-2"><i data-lucide="infinity" class="w-4 h-4 text-brand-600 shrink-0"></i> למה תשלום אחד ולא מנוי חודשי?</span><i data-lucide="chevron-down" class="text-brand-600 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-700 text-sm border-t border-brand-200 pt-4 leading-relaxed">תוכנה חדשה בעסק זה לא ניסוי של חודש — זו השקעה שצריך להיכנס אליה לעומק כדי לקבל ממנה את כל הערך. מנוי זול ומפתה גורם לאנשים רק להציץ ולא להטמיע, ואז הם לא נהנים מהיכולות האמיתיות ונוטשים. <strong class="text-brand-700">תכל׳ס נבנתה להיות הבית הקבוע של העסק שלך לשנים</strong> — משלם פעם אחת, נכנס עד הסוף, ונהנה מהכל. בלי חיוב שמתנקז כל חודש, ובלי הפתעות.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">איך משלמים ומקבלים את התוכנה?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">לוחצים על "רכישת התוכנה" באתר, מאשרים את תנאי השימוש, ומגיעים לתשלום מאובטח דרך uPay. מיד אחרי התשלום מקבלים קישור להורדה וקוד רישוי. ההתקנה לוקחת דקה.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">משלמים פעם אחת — ומה לגבי עדכונים?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">כן, כולל. הרכישה (3 תשלומים של 310 ₪) מקנה גישה לכל העדכונים העתידיים ללא תשלום נוסף — פיצ'רים חדשים, עדכוני מדרגות מס לפי שינויי חקיקה, ותיקונים. מדרגות המס בישראל משתנות? תכל׳ס מתעדכנת, אתה לא משלם.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">איך המערכת מוגנת בסיסמה?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">אפשר להגדיר סיסמת כניסה למערכת. גם אם מישהו פותח את המחשב שלך, הוא לא יראה את הנתונים העסקיים בלי הסיסמה. בנוסף, אפשר לייצא גיבויים מוצפנים.</div></div>
-            <div class="bg-white rounded-lg border border-brand-100 overflow-hidden shadow-sm"><button class="w-full px-6 py-4 text-right font-bold flex justify-between items-center focus:outline-none hover:bg-brand-50 transition text-sm" onclick="this.nextElementSibling.classList.toggle('hidden')">איך מקבלים תמיכה אחרי הרכישה?<i data-lucide="chevron-down" class="text-brand-500 w-5 h-5 shrink-0"></i></button><div class="px-6 pb-5 text-slate-600 text-sm hidden border-t border-brand-100 pt-4 leading-relaxed">תמיכה ניתנת באמצעות דוא"ל ישירות מהמפתח. רוב הפניות מקבלות מענה תוך 24 שעות. אין מוקד טלפוני בחו"ל — אתה כותב, אני עונה.</div></div>
-        </div>
-
-        <div class="text-center mt-10 p-6 bg-white rounded-2xl shadow-lg border border-brand-200 reveal">
-            <p class="text-lg text-slate-700 mb-4">לא מצאת תשובה לשאלה שלך?</p>
-            <a href="#lead-form" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-500 text-white px-6 py-3 rounded-xl font-bold transition">
-                <i data-lucide="message-square" class="w-5 h-5"></i>
-                שלח אליי שאלה ואחזור אליך
-            </a>
-        </div>
+  <section class="who wrap" id="who" aria-labelledby="who-h">
+    <div>
+      <h2 id="who-h">נמאס לי מהאקסלים.</h2>
+      <p class="lead">אני משה דייטש, אדריכל. אני אוהב סדר, ולכן תמיד בניתי לעצמי אקסלים. כל הזמן היה צריך לשפר אותם, ובפועל הם לא נתנו באמת פתרון מלא.</p>
+      <p>אז בניתי לעצמי את תכל׳ס. אחר כך נתתי גם לעצמאים אחרים להתנסות. הם שלחו לי הערות, ואני הכנסתי אותן לתוך המערכת.</p>
+      <p class="write"><a href="mailto:tachles263@gmail.com"><span class="hand">כתבו לי. באמת.</span> <b dir="ltr">tachles263@gmail.com</b></a></p>
     </div>
-</section>
+      <figure class="mail "><blockquote><mark>שאלתי שאלה על משהו שלא קיים, אחרי כמה שעות הפיצ'ר נוסף למערכת!</mark></blockquote>
+        <a href="img/m-sherut.png" target="_blank" rel="noopener"><img loading="lazy" src="img/m-sherut.png" width="709" height="315" alt="צילום המייל: מצטרפת למצעד הממליצות. רק יום אחד הספקתי להנות מהתוכנה אבל לפי מה שראיתי זו תוכנה מקצועית בסדר גודל! ואיזה שירות וזמינות של תמיכה. ההתחברות לתוכנות הנהלת חשבונות פשוט אליפות!"><span class="zoom">לחצו להגדלה</span></a></figure>
+  </section>
 
-<!-- ============================================================ -->
-<!-- ============================================================ -->
-<!-- PRICING TEASER — מפנה לעמוד המחירון                         -->
-<!-- ============================================================ -->
-<section class="py-20 bg-navy-950 text-white relative overflow-hidden">
-    <div class="absolute inset-0 opacity-10 pointer-events-none">
-        <div class="absolute top-0 right-0 w-96 h-96 bg-brand-400 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-0 left-0 w-80 h-80 bg-brand-700 rounded-full blur-3xl"></div>
+  <section class="price wrap" id="price" aria-labelledby="price-h">
+    <h2 id="price-h">אותה מערכת. אתם בוחרים איפה לעבוד.</h2>
+    <p class="sub">עובדים תמיד באותו מחשב? Desktop מתאימה לכם. עוברים בין כמה מחשבים? גרסת Web מתאימה לכם.</p>
+    <p class="cheap"><q>רק לא מבינה למה היא כ"כ זולה???</q> <span>ממייל של לקוחה</span></p>
+    <div class="plans">
+      <article>
+        <h3>Desktop <span>מותקנת במחשב</span></h3>
+        <p class="sum">930 ₪</p>
+        <p>בתשלום אחד, או ב-3 תשלומים של 310 ₪. בלי מנוי, והרישיון נשאר שלכם.</p>
+        <ul><li>מתקינים אותה על מחשב אחד</li><li>עובדת גם בלי אינטרנט</li><li>הנתונים נשמרים אצלכם במחשב. יש גם גיבוי מוצפן בענן, ואפשר לכבות אותו</li><li>העדכונים כלולים במחיר</li></ul>
+        <a class="buy" href="pricing">לרכישת Desktop</a>
+      </article>
+      <article>
+        <h3>Web <span>נפתחת בדפדפן</span></h3>
+        <p class="sum">1,130 ₪</p>
+        <p>בתשלום אחד, או ב-4 תשלומים של 282.5 ₪. מהשנה השנייה משלמים 170 ₪ לשנה על האחסון.</p>
+        <ul><li>נכנסים אליה מכל מחשב, בלי להתקין</li><li>אפשר לחבר את Claude Code</li><li>תזכורות תשלום נשלחות במייל מתוך המערכת. ב-Desktop רק מתעדים ששלחתם</li><li>מגובה בענן ומתעדכנת לבד</li></ul>
+        <a class="buy" href="pricing">לרכישת Web</a>
+      </article>
     </div>
-    <div class="container mx-auto px-4 max-w-3xl text-center relative z-10 reveal">
-        <span class="bg-amber-400 text-slate-900 px-4 py-1.5 rounded-full font-black text-sm inline-block mb-5">⚡ מחיר השקה</span>
-        <h2 class="text-3xl md:text-5xl font-black tracking-tighter mb-4">אותה מערכת. <span class="text-brand-400">אתה בוחר איפה.</span></h2>
-        <p class="text-slate-100 text-lg mb-8">בוחרים את הגרסה שמתאימה לך — Desktop על המחשב, או Web מכל מקום.</p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center items-stretch mb-6">
-            <div class="bg-navy-800 border border-brand-500/40 rounded-2xl px-8 py-6 flex-1 max-w-xs mx-auto">
-                <p class="text-brand-300 font-bold mb-1">Desktop</p>
-                <p class="text-slate-400 text-sm line-through stat-number">1,250 ₪</p>
-                <p class="text-4xl font-black stat-number">3×310 ₪</p>
-                <p class="text-brand-200 text-sm mt-1">רק 3 תשלומים · לכל החיים</p>
-            </div>
-            <div class="bg-navy-800 border border-brand-500/40 rounded-2xl px-8 py-6 flex-1 max-w-xs mx-auto">
-                <p class="text-brand-300 font-bold mb-1">Web</p>
-                <p class="text-slate-400 text-sm line-through stat-number">1,450 ₪</p>
-                <p class="text-4xl font-black stat-number">4 תשלומים של 282.5 ₪</p>
-                <p class="text-brand-200 text-sm mt-1">סה״כ 1,130 ₪ · לכל החיים · +170₪/שנה אחסון</p>
-            </div>
-        </div>
-        <p class="text-slate-200 text-sm mb-8">ובקרוב — <span class="text-brand-300 font-semibold">תכל׳ס פרימיום</span> עם אחסון ענן לקבצים ותמונות של הפרויקטים.</p>
-        <a href="pricing.html" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-slate-900 px-8 py-4 rounded-xl font-black transition hover:scale-105 shadow-lg glow-green">
-            למחירון המלא ומה כלול <i data-lucide="arrow-left" class="w-5 h-5"></i>
-        </a>
+    <p class="fair">חשוב לדעת: אחרי שקיבלתם קוד רישוי או גישה למערכת, אין החזר כספי. לכן כדאי לנסות קודם את הדמו בנחת, ולשאול אותנו במייל כל מה שחשוב לכם.</p>
+    <p class="fair">למעקב אחרי תשלומים, לשעות עבודה ולדרישות תשלום, תכל׳ס לבדה מספיקה. כדי להוציא ממנה חשבוניות וקבלות צריך גם חשבון בריווחית, בחשבונית ירוקה או בסאמיט, ולהם משלמים בנפרד.</p>
+  </section>
+
+  <section class="faq wrap" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">שאלות לפני שקונים</h2>
+    <div>
+        <details><summary>צריך להבין במחשבים?</summary><p>לא. מי שיודע לעבוד עם אקסל יסתדר גם עם תכל׳ס. בתוך המערכת יש סיור מודרך שמסביר איפה כל דבר.</p></details>
+        <details><summary>זה במקום רואה חשבון?</summary><p>לא. רואה החשבון ממשיך כרגיל, רק שמעכשיו הוא מקבל מכם נתונים מסודרים.</p></details>
+        <details><summary>אקסל עובד לי מצוין. למה להחליף?</summary><p>אם אתם פותחים אותו ויודעים מיד מי חייב לכם וכמה נשאר לכם אחרי מע״מ, אולי באמת לא צריך. תכל׳ס מתחילה לעזור כשהקובץ כבר לא מעודכן, או כשיש כמה קבצים וצריך לחפש ביניהם.</p></details>
+        <details><summary>אפשר לעבוד מהטלפון?</summary><p>גרסת Web נפתחת גם בדפדפן של הטלפון, ואפשר לבדוק בה משהו קטן. אבל היא נבנתה למסך של מחשב, ושם נוח לעבוד. אין אפליקציה לטלפון.</p></details>
+        <details><summary>החלפתי מחשב. מה קורה לנתונים?</summary><p>ב-Web לא קורה כלום, פשוט נכנסים מהמחשב החדש. ב-Desktop מתקינים שוב, מעבירים את הרישיון אחרי אישור שלנו במייל, ומשחזרים את הנתונים מהגיבוי בענן, אם השארתם אותו פעיל. קבצים ומסמכים שצירפתם לא נכללים בגיבוי.</p></details>
+        <details><summary>ואם יום אחד ארצה להפסיק?</summary><p>הנתונים שלכם. אפשר להוריד בכל רגע קובץ גיבוי מלא, ולהוציא לאקסל את הפרויקטים, התנועות והפניות.</p></details>
+        <details id="faq-agent"><summary>איך מחברים את Claude?</summary><p>צריך את גרסת Web, ו-Claude Code שמותקן אצלכם במחשב. כתבו לנו במייל, ונשלח לכם את קובץ החיבור עם מדריך מסודר. את ההתקנה עושים פעם אחת, ואם נתקעתם באמצע, אנחנו עוזרים.</p><p>שימו לב: המפתח שיוצרים בתכל׳ס פותח את כל החשבון שלכם, כמו סיסמה. מי שמחזיק בו יכול גם למחוק ולשלוח מיילים ללקוחות. Claude אמור להראות לכם כל פעולה ולחכות לאישור, וכדאי לקרוא לפני שמאשרים. אפשר לבטל את המפתח בכל רגע, והגישה נסגרת תוך שעה לכל היותר. הנתונים שהוא קורא בתכל׳ס עוברים גם לחברה שמפעילה אותו. חשבוניות וקבלות מפיקים רק בתוך תכל׳ס.</p></details>
     </div>
-</section>
+  </section>
 
-
-<!-- ============================================================ -->
-<!-- SECTION 15 — FINAL CTA + FOOTER                              -->
-<!-- ============================================================ -->
-<footer id="contact" class="bg-gradient-to-br from-navy-950 to-navy-900 text-white">
-    <div class="container mx-auto px-4 py-20">
-
-        <!-- FINAL HERO CTA -->
-        <div class="text-center mb-16 reveal">
-            <h2 class="text-3xl md:text-5xl font-black tracking-tighter mb-4">
-                תוך 3 דקות תדע<br>
-                <span class="text-brand-400">אם תכל׳ס בשבילך.</span>
-            </h2>
-            <p class="text-xl text-slate-300 max-w-xl mx-auto mb-10">
-                פותחים דמו, מזינים מספרים לדוגמה — ורואים את הנטו האמיתי.
-                בלי להוריד, בלי להירשם.
-            </p>
-
-            <div class="max-w-lg mx-auto mb-8">
-                <a href="https://tacles.vercel.app/?demo=1" target="_blank" rel="noopener"
-                   class="group block w-full bg-brand-500 hover:bg-brand-400 text-slate-900 rounded-2xl p-7 transition hover:scale-[1.02] shadow-2xl glow-green">
-                    <div class="flex flex-col items-center gap-2">
-                        <i data-lucide="play-circle" class="w-10 h-10 group-hover:scale-110 transition"></i>
-                        <span class="font-black text-2xl tracking-tighter">פתח את הדמו — עכשיו, חינם</span>
-                        <span class="text-sm font-bold text-slate-700">מלא, עם נתוני דוגמה, ללא הרשמה ובלי כרטיס אשראי</span>
-                    </div>
-                </a>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
-                <a href="pricing.html"
-                    class="bg-white/10 hover:bg-white/20 border border-white/20 text-white rounded-xl px-7 py-3 transition flex items-center gap-2 font-bold">
-                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
-                    ראיתי — למחירון ובחירת גרסה
-                </a>
-                <a href="#lead-form" class="text-slate-400 hover:text-brand-400 transition text-sm hover:underline underline-offset-4">
-                    יש שאלות? השאר פרטים ואחזור אליך
-                </a>
-            </div>
-
-            <div class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-500 font-medium">
-                <span class="flex items-center gap-1.5"><i data-lucide="lock" class="w-4 h-4 text-brand-600"></i>תשלום מאובטח דרך uPay</span>
-                <span class="flex items-center gap-1.5"><i data-lucide="user-check" class="w-4 h-4 text-brand-600"></i>מענה אישי מהמפתח</span>
-                <span class="flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4 text-brand-600"></i>גישה מיידית אחרי תשלום</span>
-            </div>
-        </div>
-
-        <!-- LEAD FORM -->
-        <div id="lead-form" class="bg-white/5 border border-white/10 p-8 rounded-2xl max-w-xl mx-auto backdrop-blur-sm mb-16 reveal">
-            <div class="text-center mb-6">
-                <div class="inline-flex items-center gap-2 bg-brand-500/20 text-brand-300 px-3 py-1 rounded-full text-sm font-bold mb-3">
-                    <i data-lucide="phone" class="w-4 h-4"></i>
-                    אחזור אליך תוך 24 שעות
-                </div>
-                <h3 class="text-2xl font-black tracking-tight">יש שאלה? כתוב לי.</h3>
-                <p class="text-slate-400 text-sm mt-2">
-                    רוצה לשאול לפני שרוכש? מעוניין בגרסת Web? לא בטוח שתכל׳ס מתאימה לעסק שלך? תכתוב — ואחזור אישית תוך 24 שעות.
-                </p>
-            </div>
-            <form id="contact-form" class="space-y-4">
-                <!-- honeypot — שדה נסתר נגד בוטים (אסור למלא) -->
-                <input type="text" name="company" id="hp-field" tabindex="-1" autocomplete="off"
-                    style="position:absolute;top:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true">
-                <input type="text" name="name" required placeholder="שם מלא"
-                    class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:border-brand-500 outline-none transition focus:bg-white/15">
-                <input type="tel" name="phone" placeholder="טלפון (לא חובה — לדוגמה: 050-1234567)"
-                    class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:border-brand-500 outline-none transition focus:bg-white/15" dir="ltr">
-                <input type="email" name="email" required placeholder="דוא״ל"
-                    class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:border-brand-500 outline-none transition focus:bg-white/15" dir="ltr">
-                <textarea name="message" rows="3" placeholder="ספר לי קצת על העסק שלך (אופציונלי)"
-                    class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-slate-400 focus:border-brand-500 outline-none transition focus:bg-white/15 resize-none"></textarea>
-                <button type="submit" id="submit-btn"
-                    class="w-full bg-brand-600 hover:bg-brand-500 text-white font-black py-4 rounded-lg transition flex items-center justify-center gap-2 text-lg">
-                    <i data-lucide="send" class="w-5 h-5"></i>
-                    שלח — ואחזור אליך
-                </button>
-                <p id="form-status" class="hidden text-brand-400 font-bold text-center mt-2">תודה! ההודעה נשלחה. אחזור אליך בהקדם.</p>
-                <p class="text-xs text-slate-500 text-center">הפרטים נשמרים אצלי בלבד. לא נשלחים לצד שלישי.</p>
-            </form>
-        </div>
-
-        <!-- FOOTER LINKS -->
-        <div class="pt-8 border-t border-slate-800 grid md:grid-cols-3 gap-6 text-center md:text-right text-sm text-slate-400">
-            <div>
-                <h4 class="font-black text-white mb-2">תכל׳ס</h4>
-                <p>תוכנה לניהול עסק לעצמאיים בישראל.<br>אותה מערכת — Desktop על המחשב שלך או Web מכל מקום, אתה בוחר.</p>
-            </div>
-            <div>
-                <h4 class="font-black text-white mb-2">ניווט מהיר</h4>
-                <ul class="space-y-1">
-                    <li><a href="#pain" class="hover:text-brand-400 transition">הבעיה</a></li>
-                    <li><a href="#solution" class="hover:text-brand-400 transition">הפתרון</a></li>
-                    <li><a href="#proof" class="hover:text-brand-400 transition">הוכחות</a></li>
-                    <li><a href="features.html" class="hover:text-brand-400 transition">פיצ'רים</a></li>
-                    <li><a href="pricing.html" class="hover:text-amber-400 transition text-amber-400 font-bold">מחירון</a></li>
-                    <li><a href="#faq" class="hover:text-brand-400 transition">שאלות נפוצות</a></li>
-                    <li><a href="https://tacles.vercel.app/?demo=1" target="_blank" rel="noopener" class="hover:text-brand-400 transition">דמו חי</a></li>
-                </ul>
-            </div>
-            <div>
-                <h4 class="font-black text-white mb-2">תמיכה אישית</h4>
-                <p>מענה <strong class="text-white">ישירות ממפתח המערכת</strong> — לא מוקד בחו"ל. תוך 24 שעות בימי עבודה.</p>
-                <a href="mailto:tachles263@gmail.com" class="text-brand-400 hover:text-brand-300 transition font-bold inline-block mt-2">tachles263@gmail.com</a>
-            </div>
-        </div>
-        <div class="mt-8 text-slate-600 text-sm text-center">
-            <p>&copy; 2026 תכל׳ס — כל הזכויות שמורות.</p>
-        </div>
+  <section class="end wrap" id="end" aria-labelledby="end-h">
+    <h2 id="end-h">שלוש דקות בדמו,<br>ותדעו אם זה בשבילכם.</h2>
+    <div>
+      <a class="btn" href="https://tacles.vercel.app/?demo=1">נסו את הדמו, בלי הרשמה</a>
+      <p>הדמו פתוח לכולם, אז אל תכניסו פרטים של לקוחות אמיתיים.</p>
     </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p class="foot-brand"><span class="logo"><svg aria-hidden="true"><use href="#mark"/></svg><span>תכל׳ס</span></span> להפוך את הבלאגן לכסף מזומן</p>
+  <p>יש לכם שאלה? כתבו לי: <a href="mailto:tachles263@gmail.com">tachles263@gmail.com</a></p>
+  <p class="foot-links"><a href="https://tacles.vercel.app/legal.html">תנאי שימוש ומדיניות פרטיות</a><a href="https://tacles.vercel.app/">כניסה ללקוחות</a></p>
 </footer>
-
-<!-- Back to top -->
-<button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})"
-    class="bg-brand-600 hover:bg-brand-500 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-lg transition">
-    <i data-lucide="arrow-up" class="w-5 h-5"></i>
-</button>
-
-<script src="shared.js"></script>
-<script>
-    // ===== INTRO MODAL (ייחודי לדף הבית) =====
-    window.addEventListener('load', () => {
-        if (!localStorage.getItem('introModalSeen')) {
-            setTimeout(() => { document.getElementById('intro-modal').style.display = 'flex'; }, 1500);
-        }
-    });
-    function closeIntroModal() {
-        document.getElementById('intro-modal').style.display = 'none';
-        localStorage.setItem('introModalSeen', 'true');
-    }
-
-    // ===== המלצות לקוחות (data-driven) =====
-    // להוספת המלצה חדשה: הוסף אובייקט למערך + שמור תמונה ב-testimonials/.
-    //   title    — כותרת חזקה (קצרה)
-    //   text      — הציטוט המלא
-    //   name      — שם להצגה (ראשי תיבות אם לא רוצים לחשוף)
-    //   role      — עיסוק/הקשר (אופציונלי)
-    //   img       — שם קובץ התמונה בתיקיית testimonials/
-    //   firstSeen — true = התרשמות ראשונה (טרם שימוש מלא) → תווית מתאימה
-    const testimonials = [
-        {
-            title: "שינוי ענק — בלי קורס אקסל",
-            text: "תמיד חיפשתי כלי שיעשה לי סדר בעסק מבלי שידרוש ממני ידע עמוק במחשבים או קורס אקסל. מאז שהתחלתי להשתמש בתכל׳ס הרגשתי שינוי ענק! הממשק ממש נוח וקל לתפעול, הכל מסודר לי מול העיניים — בלי עשרות קבצים מפוזרים או דפים מקומטים בכיס. האפשרות להפיק חשבוניות, הצעות מחיר ודרישות תשלום — מקפיצה את רמת העסק בכמה דרגות. פשוט חובה לכל בעל עסק.",
-            name: "יהודה כץ",
-            role: "U.D Energy",
-            img: "t-yehuda.png",
-        },
-        {
-            title: "סוף חודש — רואה בדיוק איפה אני עומדת",
-            text: "עכשיו סוף חודש הכנסתי עוד כמה הוצאות הכנסות וזה פשוט כלי מדהים! אני רואה איפה אני עומדת, כמה צפוי להיכנס בתשלומים בחודשים הבאים, כמה לרדת — עושה סדר לא נורמלי בעסק.",
-            name: "בעלת עסק",
-            role: "",
-            img: "t-3.png",
-        },
-        {
-            title: "מקיפה את הכל — במקום מנהלת חשבונות",
-            text: "תודה על התוכנה!! פשוט יוצרת סדר בעסק, מגיעה לכל הפינות שקשורות לעסק, מכילה את כל האופציות שעסק צריך — פרויקטים לפי שעות, גלובלי, מיסוי. עוד לא ראיתי תוכנה שמקיפה את הכל ביחד, וכאן הכל מסתנכרן בלחיצת כפתור. ממליצה מאוד לכל מי שמחפשת לקחת מנהלת חשבונות לכל פעולה בעסק ורוצה לחסוך את זה!!",
-            name: "בעלת עסק",
-            role: "",
-            img: "t-4.png",
-        },
-        {
-            title: "תוכנה גאונית שמשנה את כל ההתעסקות",
-            text: "השתמשתי הרבה, נהניתי מאוד מאוד. לא קראתי את כל ההוראות ואני לומדת תוך כדי, נהניתי לגלות כל פעם אפשרויות נוספות. זו פשוט תוכנה גאונית שמשנה את כל ההתעסקות.",
-            name: "בעלת עסק",
-            role: "",
-            img: "t-2.png",
-        },
-        {
-            title: "במבט ראשון — כלי ברמה הכי גבוהה",
-            text: "מלמעלה קצת יותר מ-5 דקות נראה מיליון דולר, ממש ממש כלי מדהים, גם כלכלי וגם ניהול משימות לקוחות. במבט חיצוני זה נראה כלי ברמה הכי גבוהה שראיתי אי פעם, בלי סוף חשיבה ופרטים, מדהים ממש.",
-            name: "משה ו.",
-            role: "מלווה עסקי",
-            img: "t-5.png",
-            firstSeen: true,
-        },
-    ];
-
-    function renderTestimonials() {
-        const grid = document.getElementById('testimonials-grid');
-        if (!grid) return;
-        const stars = '<i data-lucide="star" class="w-4 h-4 fill-current"></i>'.repeat(5);
-        grid.innerHTML = testimonials.map((t, i) => {
-            const initial = (t.name || '?').trim().charAt(0);
-            const badge = t.firstSeen
-                ? '<span class="tcard-badge"><i data-lucide="eye" class="w-3 h-3"></i>התרשמות ראשונה</span>'
-                : '';
-            const roleLine = t.role
-                ? `<p class="text-xs text-slate-500">${t.role}</p>`
-                : '';
-            const shot = t.img
-                ? `<div class="tcard-shot" onclick="openLightbox('testimonials/${t.img}')">
-                       <img src="testimonials/${t.img}" alt="צילום המלצה אמיתית מ-${t.name}" loading="lazy">
-                       <span class="tcard-zoom"><i data-lucide="zoom-in" class="w-3 h-3"></i>לחץ להגדלה</span>
-                   </div>`
-                : '';
-            return `
-            <div class="tcard reveal" style="transition-delay:${(i % 3) * 0.08}s">
-                ${shot}
-                <div class="p-6 flex flex-col flex-1">
-                    ${badge}
-                    <div class="flex gap-1 text-yellow-400 mb-3">${stars}</div>
-                    <h3 class="font-black text-slate-900 text-base mb-2 leading-snug">${t.title}</h3>
-                    <p class="text-slate-600 text-sm leading-relaxed mb-5 flex-1">“${t.text}”</p>
-                    <div class="flex items-center gap-3 pt-4 border-t border-slate-100">
-                        <div class="w-10 h-10 bg-brand-200 rounded-full flex items-center justify-center text-brand-700 font-black text-sm shrink-0">${initial}</div>
-                        <div>
-                            <p class="font-black text-slate-900 text-sm">${t.name}</p>
-                            ${roleLine}
-                        </div>
-                    </div>
-                </div>
-            </div>`;
-        }).join('');
-
-        // הכרטיסים נוצרו דינמית — לרענן אייקונים ולהפעיל את אנימציית ה-reveal עליהם
-        if (window.lucide) lucide.createIcons();
-        if ('IntersectionObserver' in window) {
-            const obs = new IntersectionObserver(es => {
-                es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
-            }, { threshold: 0.1 });
-            grid.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-        } else {
-            grid.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
-        }
-    }
-    renderTestimonials();
-
-    // lucide נטען עם defer — מרנדר אייקונים ברגע שהוא מוכן (כולל אלה שנוצרו דינמית כמו ההמלצות)
-    window.addEventListener('load', () => { if (window.lucide) lucide.createIcons(); });
-
-    // reCAPTCHA נטען עצלן — רק כשהמשתמש מתקרב לטופס (חוסך ~120KB בטעינה הראשונית, שומר על ההגנה)
-    (function lazyRecaptcha() {
-        let loaded = false;
-        const load = () => {
-            if (loaded) return; loaded = true;
-            const s = document.createElement('script');
-            s.src = 'https://www.google.com/recaptcha/api.js?render=' + window.__recaptchaSiteKey;
-            document.head.appendChild(s);
-        };
-        const form = document.getElementById('contact-form');
-        if (form && 'IntersectionObserver' in window) {
-            const io = new IntersectionObserver((es) => {
-                if (es.some(e => e.isIntersecting)) { load(); io.disconnect(); }
-            }, { rootMargin: '600px' });
-            io.observe(form);
-        } else {
-            // fallback: טען בעצלתיים אחרי שהדף נרגע
-            window.addEventListener('load', () => setTimeout(load, 2500));
-        }
-    })();
-
-
-    window.addEventListener('DOMContentLoaded', () => {
-        // progress bar + back-to-top (נוסף על ה-scroll של shared.js)
-        window.addEventListener('scroll', () => {
-            const st = document.documentElement.scrollTop;
-            const dh = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const pb = document.getElementById('progress-bar');
-            if (pb) pb.style.width = (st / dh * 100) + '%';
-            document.getElementById('back-to-top')?.classList.toggle('show', st > 400);
-        });
-
-        // טופס יצירת קשר
-        // שליחת ליד למערכת הלידים של דייטש (daitsh_leads, source=tachles-lp).
-        // האתר מתארח ב-Netlify (דומיין נפרד), אז URL מלא — ה-subscribe תומך ב-CORS.
-        const LEADS_API = 'https://office.daitsh.com/api/subscribe';
-        const RECAPTCHA_SITE_KEY = '6LcXzhMtAAAADSQZT7N-PaVJcNv4F6Okhtyyxve';
-        const form = document.getElementById('contact-form');
-        if (form) form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('submit-btn');
-            const status = document.getElementById('form-status');
-            btn.textContent = 'שולח...'; btn.disabled = true;
-            try {
-                // reCAPTCHA v3 token — עמיד: כל כשל (מפתח/דומיין/לא נטען) נופל ל-bypass
-                // ולא תוקע את הטופס. השרת מאומת בנוסף ע"י honeypot + rate-limit.
-                const token = await new Promise((res) => {
-                    const done = (t) => res(t || 'dev-bypass');
-                    const timer = setTimeout(() => done('dev-bypass'), 4000);
-                    const finish = (t) => { clearTimeout(timer); done(t); };
-                    try {
-                        if (typeof grecaptcha === 'undefined') return finish('dev-bypass');
-                        grecaptcha.ready(() => {
-                            try {
-                                grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'submit' })
-                                    .then(finish).catch(() => finish('dev-bypass'));
-                            } catch { finish('dev-bypass'); }
-                        });
-                    } catch { finish('dev-bypass'); }
-                });
-
-                const res = await fetch(LEADS_API, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        firstName:     form.name.value,
-                        phone:         form.phone.value,
-                        email:         form.email.value,
-                        customFields:  { message: form.message.value },
-                        source:        'tachles-lp',
-                        honeypot:      document.getElementById('hp-field').value,
-                        recaptchaToken: token,
-                        consentGiven:  true,
-                        consentText:   'יצירת קשר מדף הפרסום של תכל׳ס',
-                    }),
-                });
-                if (res.ok) {
-                    form.reset();
-                    status.classList.remove('hidden');
-                    btn.textContent = '✓ נשלח!';
-                } else {
-                    const d = await res.json().catch(() => ({}));
-                    btn.textContent = (d.error || 'שגיאה') + ' — נסה שוב';
-                    btn.disabled = false;
-                }
-            } catch { btn.textContent = 'שגיאה — נסה שוב'; btn.disabled = false; }
-        });
-    });
-</script>
-<script src="mailto-gmail.js"></script></body>
+</div>
+<script src="mailto-gmail.js" defer></script>
+<script src="home.js" onerror="document.documentElement.classList.remove('js')"></script>
+</body>
 </html>
